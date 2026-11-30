@@ -8,7 +8,7 @@ clock_cycle = int(input("Clock steps of your MCU (6/12): "))
 while True:
     print("==============================================")
     try:
-        target_freq = int(input("Target sound freq (Hz): "))
+        target_freq = float(input("Target sound freq (Hz): "))
     except Exception:
         print("Invalid input, exiting...")
         break
