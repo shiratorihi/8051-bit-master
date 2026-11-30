@@ -7,7 +7,11 @@ clock_freq = clock_freq_mhz * 1000000
 clock_cycle = int(input("Clock steps of your MCU (6/12): "))
 while True:
     print("==============================================")
-    target_freq = int(input("Target overflow freq (Hz): "))
+    try:
+        target_freq = int(input("Target sound freq (Hz): "))
+    except Exception:
+        print("Invalid input, exiting...")
+        break
     timer_tick_freq = (clock_freq) / clock_cycle
     division_factor_8 = timer_tick_freq / target_freq
     division_factor_16 = (timer_tick_freq / target_freq) - 9
