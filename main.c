@@ -1,8 +1,121 @@
 #include <STC89C5xRC.H>
 
-#define BUZZER P25
+#define BUZZER P20
+#define BUZZER2 P21
 
-#define _11_0592MHZ
+#define LCD_IO P3
+#define LCD_BUSYFLAG P37
+
+#define LCD_RS P15
+#define LCD_RW P16
+#define LCD_EN P17
+
+/*
+   EN high duration should be at least 450 ns according to datasheet.
+   When clock freq == 12 MHz with 12T mode, one machine cycle is 1us,
+   so no extra nops required.
+*/
+
+bit lcd_check_busy() {
+    bit busy_flag;
+    LCD_IO = 0xFF; // Prepare to read from io
+    LCD_RS = 0;
+    LCD_RW = 1;
+    LCD_EN = 1;
+    busy_flag = LCD_BUSYFLAG;
+    LCD_EN = 0;
+    return busy_flag;
+}
+
+void lcd_write_command(unsigned char lcd_command) {
+    while (lcd_check_busy());
+    LCD_RS = 0;
+    LCD_RW = 0;
+    LCD_IO = lcd_command;
+    LCD_EN = 1;
+    LCD_EN = 0;
+}
+
+void lcd_write_data(unsigned char lcd_data) {
+    while (lcd_check_busy());
+    LCD_RS = 1;
+    LCD_RW = 0;
+    LCD_IO = lcd_data;
+    LCD_EN = 1;
+    LCD_EN = 0;
+}
+
+unsigned char lcd_buffer[32];
+unsigned char strbuf[12];
+
+void lcd_init() {
+    unsigned char i;
+    LCD_RS = 0;
+    LCD_RW = 0;
+    LCD_EN = 0;
+    lcd_write_command(0x38); // 8-bit mode, 2 lines, 5x8 font
+    lcd_write_command(0x0C); // Display on, cursor off, blink off
+    lcd_write_command(0x06); // Cursor increment mode, display shift off
+    lcd_write_command(0x01); // Clear screen
+    
+    for (i = 0; i < 32; i++) lcd_buffer[i] = ' ';
+}
+
+void display_add_element(unsigned char *str, unsigned char pos, bit align) {
+    unsigned char i;
+    unsigned char len = 0;
+    while (str[len] != '\0') len++;
+    if (len > 12) len = 12;
+    
+    if (align == 0) {
+        for (i = 0; i < len; i++) {
+            if (str[i]) lcd_buffer[pos + i] = str[i];
+        }
+    }
+    else {
+        for (i = 0; i < len; i++) {
+            if (str[i]) lcd_buffer[pos - len + 1 + i] = str[i];
+        }
+    }
+}
+
+void display_update() {
+    unsigned char i;
+    lcd_write_command(0x80); // Change cursor to start of line 1
+    for (i = 0; i < 16; i++) lcd_write_data(lcd_buffer[i]);
+    lcd_write_command(0xC0); // Change cursor to start of line 2
+    for (i = 16; i < 32; i++) lcd_write_data(lcd_buffer[i]);
+}
+
+unsigned char uitos(unsigned int num, unsigned char *str) {
+    unsigned char tmp[6];
+    unsigned char i = 0, j = 0;
+    if (num == 0) {
+        str[0] = '0';
+        str[1] = '\0';
+        return 1;
+    }
+    while (num) {
+        tmp[i++] = '0' + (num % 10);
+        num /= 10;
+    }
+    while (i) str[j++] = tmp[--i];
+    str[j] = '\0';
+    return j;
+}
+
+void uctoast(unsigned char num, unsigned char *str) {
+    unsigned char i = 0;
+    while (num) {
+        str[i] = '*';
+        i++;
+        num--;
+    }
+    str[i] = '\0';
+}
+
+//#define _11_0592MHZ
+#define _12_MHZ
 
 #define C4 0
 #define Db4 1
@@ -42,26 +155,15 @@
 #define B6 35
 #define C7 36
 
-#define BPM_CHANGE 253
+#define BPM_CHANGE_90 251
+#define BPM_CHANGE_180 252
+#define BPM_CHANGE_360 253
 #define NULL_SOUND 254
 #define END_SOUND 255
 
 #define BPM_90 0
 #define BPM_180 1
 #define BPM_360 2
-
-#define N_64 1
-#define N_32 2
-#define D_32 3
-#define N_16 4
-#define D_16 6
-#define N_8 8
-#define D_8 12
-#define N_4 16
-#define D_4 24
-#define N_2 32
-#define D_2 48
-#define N_1 64
 
 #ifdef _11_0592MHZ
 code unsigned int sound_table[] = {
@@ -80,32 +182,49 @@ code unsigned int bpm_table[] = {
 #endif
 
 #ifdef _12_MHZ
+code unsigned int sound_table[] = {
+    61722, 61937, 62140, 62331, 62511, 62681, 62842, 62994, 63137, 63272, 63400, 63520, // C4 to B4
+    63634, 63741, 63842, 63938, 64028, 64113, 64194, 64269, 64341, 64409, 64472, 64533, // C5 to B5
+    64589, 64643, 64694, 64741, 64787, 64829, 64869, 64907, 64943, 64977, 65009, 65039, // C6 to B6
+    65067 // C7
+};
 
+code unsigned int bpm_table[] = {
+    // Overflow rate equ. 64th note with 4/4 time
+    23878, // BPM 90
+    44712, // BPM 180
+    55128  // BPM 360
+};
 #endif
 
-code unsigned char angel_dream_intro[][2] = {
-    {NULL_SOUND, N_4}, {BPM_CHANGE, BPM_180},
-    {C5, 1}, {NULL_SOUND, N_4 - 1}, {C5, 1}, {NULL_SOUND, N_4 - 1}, {C5, 1}, {NULL_SOUND, N_4 - 1}, {C5, 1}, {NULL_SOUND, N_1},
-    {G4, N_4}, {C5, N_2}, {B4, N_8}, {C5, N_4}, {D5, N_4}, {C5, N_8}, {C5, N_2}, // Hareno hino sora
-    {G4, N_4}, {A4, N_2}, {A4, N_8}, {B4, N_8}, {C5, N_8}, {E5, N_4}, {D5, N_8}, {D5, N_2}, // Kimochiwo utsushite
-    {END_SOUND, 0}
+typedef struct {
+    unsigned char sound;
+    unsigned int timestamp;
+} music_data_t;
+
+code music_data_t angel_dream_intro[] = {
+    {BPM_CHANGE_90, 0},
+    {C5, 0}, {NULL_SOUND, 1}, {C5, 16}, {NULL_SOUND, 17}, {C5, 32}, {NULL_SOUND, 33}, {C5, 48}, {NULL_SOUND, 49},
+    {G4, 128}, {C5, 144}, {B4, 176}, {C5, 184}, {D5, 200}, {C5, 216}, {C5, 224}, // Hareno hino sora
+    {G4, 256}, {A4, 272}, {A4, 304}, {B4, 312}, {C5, 320}, {E5, 328}, {D5, 344}, {D5, 352}, // Kimochiwo utsushite
+    {END_SOUND, 384}
 };
 
-code unsigned char angel_dream_climax[][2] = {
-    {NULL_SOUND, N_4}, {BPM_CHANGE, BPM_180},
-    {C5, 1}, {NULL_SOUND, N_4 - 1}, {C5, 1}, {NULL_SOUND, N_4 - 1}, {C5, 1}, {NULL_SOUND, N_4 - 1}, {C5, 1}, {NULL_SOUND, N_4 - 1}, {NULL_SOUND, N_1},
-    {A5, N_4}, {A5, N_4}, {Ab5, N_4}, {A5, N_8}, {B5, N_4}, {A5, N_8}, {Db6, N_4}, {A5, N_4}, {NULL_SOUND, N_4}, // Teto tewo tsunaide
-    {A5, N_4}, {A5, N_4}, {Ab5, N_4}, {A5, N_8}, {B5, N_4}, {A5, N_8}, {Db6, N_4}, {A5, N_4}, {NULL_SOUND, N_4}, // Miraie tobidasou
-    {A5, N_4}, {A5, N_4}, {Ab5, N_4}, {A5, N_8}, {B5, N_4}, {A5, N_8}, {Db6, N_4}, {A5, N_4}, {Gb5, N_8}, {A5, N_8}, // Onnaji yumeno iro
-    {B5, N_4}, {A5, N_8}, {Db6, N_4}, {B5, N_8}, {A5, N_8}, {A5, N_8 + D_2}, {NULL_SOUND, N_4}, // Tadoritsukerukara
-    {A5, N_4}, {A5, N_4}, {Ab5, N_4}, {A5, N_8}, {B5, N_4}, {A5, N_8}, {Db6, N_4}, {A5, N_4}, {NULL_SOUND, N_4}, // Meto mewo awasete
-    {A5, N_4}, {A5, N_4}, {Ab5, N_4}, {A5, N_8}, {B5, N_4}, {A5, N_8}, {Db6, N_4}, {A5, N_4}, {NULL_SOUND, N_4}, // Yuukiwo wakeaou
-    {A5, N_4}, {A5, N_4}, {Ab5, N_4}, {A5, N_8}, {B5, N_4}, {A5, N_8}, {Db6, N_4}, {A5, N_4}, {Gb5, N_8}, {A5, N_8}, // Kodouno rizumude
-    {B5, N_4}, {A5, N_8}, {Db6, N_4}, {B5, N_8}, {A5, N_8}, {A5, N_8 + D_2}, {NULL_SOUND, N_4}, // Rarara utaimashou
-    {END_SOUND, 0}
+code music_data_t angel_dream_climax[] = {
+    {BPM_CHANGE_180, 0},
+    {C5, 0}, {NULL_SOUND, 1}, {C5, 16}, {NULL_SOUND, 17}, {C5, 32}, {NULL_SOUND, 33}, {C5, 48}, {NULL_SOUND, 49},
+    {A5, 128}, {A5, 144}, {Ab5, 160}, {A5, 176}, {B5, 184}, {A5, 200}, {Db6, 208}, {A5, 224}, {NULL_SOUND, 240}, // Teto tewo tsunaide
+    {A5, 256}, {A5, 272}, {Ab5, 288}, {A5, 304}, {B5, 312}, {A5, 328}, {Db6, 336}, {A5, 352}, {NULL_SOUND, 368}, // Miraie tobidasou
+    {A5, 384}, {A5, 400}, {Ab5, 416}, {A5, 432}, {B5, 440}, {A5, 456}, {Db6, 464}, {A5, 480}, {Gb5, 496}, {A5, 504}, // Onnaji yumeno iro
+    {B5, 512}, {A5, 528}, {Db6, 536}, {B5, 552}, {A5, 560}, {A5, 568}, {NULL_SOUND, 624}, // Tadoritsukerukara
+    {A5, 640}, {A5, 656}, {Ab5, 672}, {A5, 688}, {B5, 696}, {A5, 712}, {Db6, 720}, {A5, 736}, {NULL_SOUND, 752}, // Meto mewo awasete
+    {A5, 768}, {A5, 784}, {Ab5, 800}, {A5, 816}, {B5, 824}, {A5, 840}, {Db6, 848}, {A5, 864}, {NULL_SOUND, 880}, // Yuukiwo wakeaou
+    {A5, 896}, {A5, 912}, {Ab5, 928}, {A5, 944}, {B5, 952}, {A5, 968}, {Db6, 976}, {A5, 992}, {Gb5, 1008}, {A5, 1016}, // Kodouno rizumude
+    {B5, 1024}, {A5, 1040}, {Db6, 1048}, {B5, 1064}, {A5, 1072}, {A5, 1080}, {NULL_SOUND, 1136}, // Rarara utaimashou
+    {END_SOUND, 1152}
 };
 
-typedef unsigned char (*music_ptr_p)[2];
+typedef music_data_t *music_ptr_p;
 music_ptr_p music_list[] = {
     angel_dream_intro,
     angel_dream_climax
@@ -116,14 +235,14 @@ music_ptr_p music_list[] = {
 
 typedef struct {
     unsigned char *music_name;
-    unsigned char music_id;
-    unsigned char *bpm_name;
+    unsigned char music_bpm;
     unsigned char difficulty;
+    unsigned int music_len;
 } music_entry_t;
 
 code music_entry_t music_entry[] = {
-    {"Angel Dream Intro", 0, "180", 5},
-    {"Angel Dream Climax", 1, "180", 6}
+    {"Angel Dream Intro", 90, 4, 384},
+    {"Angel Dream Climax", 180, 6, 1152}
 };
 
 unsigned char selected_music_id;
@@ -132,10 +251,11 @@ music_ptr_p current_music;
 
 unsigned int t0_reload_value;
 unsigned int t1_reload_value;
-unsigned char current_note, current_sound, sound_duration_left, paused_sound_duration;
+unsigned char current_sound;
+unsigned int music_progress, next_note, next_note_timestamp;
 
 unsigned char music_status;
-bit music_tickflag;
+bit music_tickflag; //, music2_tickflag;
 #define MUSIC_END 0
 #define MUSIC_PAUSE 1
 #define MUSIC_PAUSING 2
@@ -145,16 +265,16 @@ bit music_tickflag;
 
 unsigned char key[4];
 unsigned char key_status[4];
-unsigned char key_tickcount[4];
+//unsigned char key_tickcount[4];
 unsigned char key_flag[4];
 bit key_tickflag;
-#define KEY1 P31
+#define KEY1 P11
 #define KEY1ID 0
-#define KEY2 P30
+#define KEY2 P12
 #define KEY2ID 1
-#define KEY3 P32
+#define KEY3 P13
 #define KEY3ID 2
-#define KEY4 P33
+#define KEY4 P14
 #define KEY4ID 3
 
 #define KEY_UP 0
@@ -190,7 +310,7 @@ void sound_buzz(unsigned char sound_index) {
 
 void sound_stop() {
     TR0 = 0;
-    BUZZER = 1; // Eliminates DC bias
+    BUZZER = 0; // Eliminates DC bias
 }
 
 void music_tick() {
@@ -198,14 +318,9 @@ void music_tick() {
         music_tickflag = 0;
         switch (music_status) {
             case MUSIC_PLAYING:
-                if (sound_duration_left == 0) {
-                    current_note++;
-                    current_sound = current_music[current_note][0];
-                    if (current_sound == BPM_CHANGE) {
-                        set_bpm(current_music[current_note][1]);
-                        current_note++;
-                        current_sound = current_music[current_note][0];
-                    }
+                while (music_progress == next_note_timestamp) {
+                    current_sound = current_music[next_note].sound;
+                    next_note++;
                     if (current_sound == END_SOUND) {
                         sound_stop();
                         music_status = MUSIC_END;
@@ -213,41 +328,86 @@ void music_tick() {
                     }
                     else if (current_sound == NULL_SOUND) {
                         sound_stop();
-                        sound_duration_left = current_music[current_note][1];
+                        next_note_timestamp = current_music[next_note].timestamp;
+                    }
+                    else if (current_sound >= BPM_CHANGE_90 && current_sound <= BPM_CHANGE_360) {
+                        switch (current_sound) {
+                            case BPM_CHANGE_90: set_bpm(BPM_90); break;
+                            case BPM_CHANGE_180: set_bpm(BPM_180); break;
+                            case BPM_CHANGE_360: set_bpm(BPM_360); break;
+                        }
+                        next_note_timestamp = current_music[next_note].timestamp;
                     }
                     else {
                         sound_buzz(current_sound);
-                        sound_duration_left = current_music[current_note][1];
+                        next_note_timestamp = current_music[next_note].timestamp;
                     }
                 }
-                sound_duration_left--;
+                music_progress++;
                 break;
             case MUSIC_END:
                 sound_stop();
                 break;
             case MUSIC_PAUSE:
-                paused_sound_duration = sound_duration_left;
                 sound_stop();
                 music_status = MUSIC_PAUSING;
                 break;
             case MUSIC_PAUSING:
                 break;
             case MUSIC_RESUME:
-                sound_duration_left = paused_sound_duration;
                 if (current_sound != NULL_SOUND) sound_buzz(current_sound);
                 music_status = MUSIC_PLAYING;
                 break;
             case MUSIC_START:
-                current_note = 0;
+                next_note = 0;
+                music_progress = 0;
+                next_note_timestamp = current_music[next_note].timestamp;
                 current_sound = NULL_SOUND;
-                sound_duration_left = current_music[current_note][1];
                 music_status = MUSIC_PLAYING;
                 break;
         }
     }
 }
 
-void key_tick() {
+//void key_tick() {
+//    unsigned char i;
+//    if (key_tickflag == 1) {
+//        key_tickflag = 0;
+//        key[KEY1ID] = KEY1;
+//        key[KEY2ID] = KEY2;
+//        key[KEY3ID] = KEY3;
+//        key[KEY4ID] = KEY4;
+//        for (i = 0; i < 4; i++) {
+//            switch (key_status[i]) {
+//                case KEY_UP:
+//                    if (key[i] == 0) key_tickcount[i]++;
+//                    else key_tickcount[i] = 0;
+//                    if (key_tickcount[i] >= 2) {
+//                        key_tickcount[i] = 0;
+//                        key_status[i] = KEY_PRESSED;
+//                    }
+//                    break;
+//                case KEY_PRESSED:
+//                    key_status[i] = KEY_DOWN;
+//                    key_flag[i] = 1;
+//                    break;
+//                case KEY_DOWN:
+//                    if (key[i] == 1) key_tickcount[i]++;
+//                    else key_tickcount[i] = 0;
+//                    if (key_tickcount[i] >= 2) {
+//                        key_tickcount[i] = 0;
+//                        key_status[i] = KEY_LIFTED;
+//                    }
+//                    break;
+//                case KEY_LIFTED:
+//                    key_status[i] = KEY_UP;
+//                    break;
+//            }
+//        }
+//    }
+//}
+
+void key_tick_simplified() {
     unsigned char i;
     if (key_tickflag == 1) {
         key_tickflag = 0;
@@ -258,24 +418,14 @@ void key_tick() {
         for (i = 0; i < 4; i++) {
             switch (key_status[i]) {
                 case KEY_UP:
-                    if (key[i] == 0) key_tickcount[i]++;
-                    else key_tickcount[i] = 0;
-                    if (key_tickcount[i] >= 2) {
-                        key_tickcount[i] = 0;
-                        key_status[i] = KEY_PRESSED;
-                    }
+                    if (key[i] == 0) key_status[i] = KEY_PRESSED;
                     break;
                 case KEY_PRESSED:
                     key_status[i] = KEY_DOWN;
                     key_flag[i] = 1;
                     break;
                 case KEY_DOWN:
-                    if (key[i] == 1) key_tickcount[i]++;
-                    else key_tickcount[i] = 0;
-                    if (key_tickcount[i] >= 2) {
-                        key_tickcount[i] = 0;
-                        key_status[i] = KEY_LIFTED;
-                    }
+                    if (key[i] == 1) key_status[i] = KEY_LIFTED;
                     break;
                 case KEY_LIFTED:
                     key_status[i] = KEY_UP;
@@ -343,41 +493,96 @@ void ui_tick() {
     }
 }
 
+void lcd_tick() {
+    unsigned char i;
+    for (i = 0; i < 32; i++) lcd_buffer[i] = ' ';
+    switch (ui_status) {
+        case UI_MENU:
+            display_add_element("#0 |", 0, 0);
+            uitos(selected_music_id, strbuf);
+            display_add_element(strbuf, 2, 1);
+            
+            display_add_element(music_entry[selected_music_id].music_name, 4, 0);
+            
+            uctoast(music_entry[selected_music_id].difficulty, strbuf);
+            display_add_element(strbuf, 16, 0);
+            
+            uitos(music_entry[selected_music_id].music_bpm, strbuf);
+            display_add_element(strbuf, 26, 0);
+            display_add_element("BPM", 31, 1);
+            
+            break;
+        case UI_PLAYING:
+            display_add_element("#0 |", 0, 0);
+            uitos(selected_music_id, strbuf);
+            display_add_element(strbuf, 2, 1);
+            
+            display_add_element(music_entry[selected_music_id].music_name, 4, 0);
+            
+            switch (music_status) {
+                case MUSIC_END: display_add_element("Ended", 16, 0); break;
+                //case MUSIC_PAUSE: display_add_element("Pause", 16, 0); break;
+                case MUSIC_PAUSING: display_add_element("Paused", 16, 0); break;
+                //case MUSIC_RESUME: display_add_element("Resume", 16, 0); break;
+                case MUSIC_PLAYING: display_add_element("Playin", 16, 0); break;
+                //case MUSIC_START: display_add_element("Start", 16, 0); break;
+            }
+            
+            display_add_element("0000/0000", 23, 0);
+            uitos(music_progress, strbuf);
+            display_add_element(strbuf, 26, 1);
+            uitos(music_entry[selected_music_id].music_len, strbuf);
+            display_add_element(strbuf, 31, 1);
+            
+            break;
+    }
+    
+    display_update();
+}
+
 void status_init() {
     unsigned char i;
     ui_status = UI_MENU;
     selected_music_id = 0;
+    music_progress = 0;
+    current_sound = END_SOUND;
     music_status = MUSIC_END;
     set_bpm(BPM_180);
     for (i = 0; i < 4; i++) {
         key_status[i] = KEY_UP;
-        key_tickcount[i] = 0;
+        //key_tickcount[i] = 0;
         key_flag[i] = 0;
     }
     music_tickflag = 0;
     key_tickflag = 0;
-    P3 = 0xFF;
+    KEY1 = 1;
+    KEY2 = 1;
+    KEY3 = 1;
+    KEY4 = 1;
 }
 
 void main() {
     timer_init();
     status_init();
+    lcd_init();
     while (1) {
-        key_tick();
+        key_tick_simplified();
         ui_tick();
         music_tick();
+        lcd_tick();
     }
 }
 
 void timer0_isr() interrupt 1 {
-    BUZZER = !BUZZER;
     TH0 = (unsigned char)(t0_reload_value >> 8);
     TL0 = (unsigned char)(t0_reload_value);
+    BUZZER = !BUZZER;
 }
 
 void timer1_isr() interrupt 3 {
-    music_tickflag = 1;
-    key_tickflag = 1;
     TH1 = (unsigned char)(t1_reload_value >> 8);
     TL1 = (unsigned char)(t1_reload_value);
+    music_tickflag = 1;
+    // music2_tickflag = 1;
+    key_tickflag = 1;
 }
