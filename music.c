@@ -1,0 +1,129 @@
+#include "music.h"
+
+//#define _11_0592MHZ
+#define _12_MHZ
+
+#ifdef _11_0592MHZ
+code unsigned int sound_table[] = {
+    62022, 62220, 62407, 62583, 62749, 62906, 63054, 63194, 63326, 63450, 63568, 63679, // C3 to B3
+    63784, 63883, 63976, 64064, 64147, 64226, 64300, 64369, 64435, 64498, 64556, 64612, // C4 to B4
+    64664, 64714, 64760, 64804, 64846, 64885, 64922, 64957, 64990, 65021, 65051, 65078, // C5 to B5
+    65105 // C6
+};
+
+code unsigned int bpm_table[] = {
+    // Overflow rate equ. 64th note with 4/4 time
+    27145, // BPM 90
+    46345, // BPM 180
+    55945  // BPM 360
+};
+#endif
+
+#ifdef _12_MHZ
+code unsigned int sound_table[] = {
+    61722, 61937, 62140, 62331, 62511, 62681, 62842, 62994, 63137, 63272, 63400, 63520, // C3 to B3
+    63634, 63741, 63842, 63938, 64028, 64113, 64194, 64269, 64341, 64409, 64472, 64533, // C4 to B4
+    64589, 64643, 64694, 64741, 64787, 64829, 64869, 64907, 64943, 64977, 65009, 65039, // C5 to B5
+    65067 // C6
+};
+
+code unsigned int bpm_table[] = {
+    // Overflow rate equ. 64th note with 4/4 time
+    23878, // BPM 90
+    44712, // BPM 180
+    55128  // BPM 360
+};
+#endif
+
+unsigned char selected_music_id;
+music_ptr_p current_music;
+
+unsigned int t0_reload_value;
+unsigned int t1_reload_value;
+unsigned char current_sound;
+unsigned int music_progress;
+unsigned int next_note, next_note_timestamp;
+
+unsigned char music_status;
+bit music_tickflag; //, music2_tickflag;
+
+void set_bpm(unsigned char bpm_index) {
+    t1_reload_value = bpm_table[bpm_index];
+}
+
+static void sound_buzz(unsigned char sound_index) {
+    t0_reload_value = sound_table[sound_index];
+    TH0 = t0_reload_value >> 8;
+    TL0 = t0_reload_value; // Intended for articulation between same sounds
+    TR0 = 1;
+}
+
+static void sound_stop() {
+    TR0 = 0;
+    BUZZER = 0; // Eliminates DC bias
+}
+
+void music_tick() {
+    if (music_tickflag == 1) {
+        music_tickflag = 0;
+        switch (music_status) {
+            case MUSIC_PLAYING:
+                while (music_progress == next_note_timestamp) {
+                    current_sound = current_music[next_note].sound;
+                    next_note++;
+                    if (current_sound == END_SOUND) {
+                        sound_stop();
+                        music_status = MUSIC_END;
+                        return;
+                    }
+                    else if (current_sound == NULL_SOUND) {
+                        sound_stop();
+                        next_note_timestamp = current_music[next_note].timestamp;
+                    }
+                    else if (current_sound >= BPM_CHANGE_90 && current_sound <= BPM_CHANGE_360) {
+                        switch (current_sound) {
+                            case BPM_CHANGE_90: set_bpm(BPM_90); break;
+                            case BPM_CHANGE_180: set_bpm(BPM_180); break;
+                            case BPM_CHANGE_360: set_bpm(BPM_360); break;
+                        }
+                        next_note_timestamp = current_music[next_note].timestamp;
+                    }
+                    else {
+                        sound_buzz(current_sound);
+                        next_note_timestamp = current_music[next_note].timestamp;
+                    }
+                }
+                music_progress++;
+                break;
+            case MUSIC_END:
+                sound_stop();
+                break;
+            case MUSIC_PAUSE:
+                sound_stop();
+                music_status = MUSIC_PAUSING;
+                break;
+            case MUSIC_PAUSING:
+                break;
+            case MUSIC_RESUME:
+                if (current_sound != NULL_SOUND) sound_buzz(current_sound);
+                music_status = MUSIC_PLAYING;
+                break;
+            case MUSIC_START:
+                next_note = 0;
+                music_progress = 0;
+                next_note_timestamp = current_music[next_note].timestamp;
+                current_sound = NULL_SOUND;
+                music_status = MUSIC_PLAYING;
+                break;
+        }
+    }
+}
+
+void music_init() {
+    selected_music_id = 0;
+    music_progress = 0;
+    current_sound = END_SOUND;
+    music_status = MUSIC_END;
+    set_bpm(BPM_180);
+    music_tickflag = 0;
+}

@@ -1,5 +1,5 @@
 # By Shiratori @ GUET
-# 2026-12-01
+# 2026-12-01, last modified 2026-12-08
 
 print("-----8051 timer based freq gen reload value calculator-----")
 clock_freq_mhz = float(input("Clock freq of your MCU (MHz): "))
@@ -8,11 +8,11 @@ clock_cycle = int(input("Clock steps of your MCU (6/12): "))
 while True:
     print("==============================================")
     try:
-        target_freq = float(input("Target sound freq (Hz): "))
+        target_freq = float(input("Target overflow freq (Hz): "))
     except Exception:
         print("Invalid input, exiting...")
         break
-    timer_tick_freq = (clock_freq) / clock_cycle
+    timer_tick_freq = clock_freq / clock_cycle
     division_factor_8 = timer_tick_freq / target_freq
     division_factor_16 = (timer_tick_freq / target_freq) - 9
     reload_value_8 = round(256 - division_factor_8)
