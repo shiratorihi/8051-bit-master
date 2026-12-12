@@ -6,8 +6,10 @@
 
 #define UI_MENU 0
 #define UI_PLAYING 1
+#define UI_ENTER_MENU 2
+#define UI_ENTER_PLAYING 3
 
 extern unsigned char ui_status;
 
-extern void ui_tick();
-extern void ui_init();
+void ui_tick();
+void ui_init();

@@ -4,11 +4,10 @@
 
 #include <STC89C5xRC.H>
 
-extern unsigned char lcd_buffer[32];
-extern unsigned char strbuf[12];
+extern unsigned char lcd_scroll_phase, lcd_scroll_phase_counter;
 
 void lcd_init();
-void display_add_element(unsigned char *str, unsigned char pos, bit align);
+void display_add_element(unsigned char *str, unsigned char pos, unsigned char len, bit align);
 void display_update();
 
 unsigned char uitos(unsigned int num, unsigned char *str);

@@ -45,15 +45,17 @@
 #define B5 35
 #define C6 36
 
-#define BPM_CHANGE_90 251
-#define BPM_CHANGE_180 252
-#define BPM_CHANGE_360 253
+#define BPM_CHANGE_90 250
+#define BPM_CHANGE_180 251
+#define BPM_CHANGE_360 252
+#define BPM_CHANGE_720 253
 #define NULL_SOUND 254
 #define END_SOUND 255
 
 #define BPM_90 0
 #define BPM_180 1
 #define BPM_360 2
+#define BPM_720 3
 
 #define MUSIC_END 0
 #define MUSIC_PAUSE 1
@@ -61,6 +63,7 @@
 #define MUSIC_RESUME 3
 #define MUSIC_PLAYING 4
 #define MUSIC_START 5
+#define MUSIC_ENDING 6
 
 typedef struct {
     unsigned char sound;
@@ -93,8 +96,8 @@ extern unsigned char current_sound;
 extern unsigned int music_progress;
 extern unsigned int next_note, next_note_timestamp;
 
-extern bit music_tickflag; //, music2_tickflag;
+//extern bit music_tickflag; //, music2_tickflag;
 
-extern void set_bpm(unsigned char bpm_index);
-extern void music_tick();
-extern void music_init();
+void set_bpm(unsigned char bpm_index);
+void music_tick();
+void music_init();

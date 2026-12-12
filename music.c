@@ -15,7 +15,8 @@ code unsigned int bpm_table[] = {
     // Overflow rate equ. 64th note with 4/4 time
     27145, // BPM 90
     46345, // BPM 180
-    55945  // BPM 360
+    55945, // BPM 360
+    60745  // BPM 720
 };
 #endif
 
@@ -31,7 +32,8 @@ code unsigned int bpm_table[] = {
     // Overflow rate equ. 64th note with 4/4 time
     23878, // BPM 90
     44712, // BPM 180
-    55128  // BPM 360
+    55128, // BPM 360
+    60337  // BPM 720
 };
 #endif
 
@@ -45,7 +47,6 @@ unsigned int music_progress;
 unsigned int next_note, next_note_timestamp;
 
 unsigned char music_status;
-bit music_tickflag; //, music2_tickflag;
 
 void set_bpm(unsigned char bpm_index) {
     t1_reload_value = bpm_table[bpm_index];
@@ -64,59 +65,63 @@ static void sound_stop() {
 }
 
 void music_tick() {
-    if (music_tickflag == 1) {
-        music_tickflag = 0;
-        switch (music_status) {
-            case MUSIC_PLAYING:
-                while (music_progress == next_note_timestamp) {
-                    current_sound = current_music[next_note].sound;
-                    next_note++;
-                    if (current_sound == END_SOUND) {
-                        sound_stop();
-                        music_status = MUSIC_END;
-                        return;
-                    }
-                    else if (current_sound == NULL_SOUND) {
-                        sound_stop();
-                        next_note_timestamp = current_music[next_note].timestamp;
-                    }
-                    else if (current_sound >= BPM_CHANGE_90 && current_sound <= BPM_CHANGE_360) {
-                        switch (current_sound) {
-                            case BPM_CHANGE_90: set_bpm(BPM_90); break;
-                            case BPM_CHANGE_180: set_bpm(BPM_180); break;
-                            case BPM_CHANGE_360: set_bpm(BPM_360); break;
-                        }
-                        next_note_timestamp = current_music[next_note].timestamp;
-                    }
-                    else {
-                        sound_buzz(current_sound);
-                        next_note_timestamp = current_music[next_note].timestamp;
-                    }
+    
+    P03 = 1;
+    switch (music_status) {
+        case MUSIC_PLAYING:
+            while (music_progress == next_note_timestamp) {
+                current_sound = current_music[next_note].sound;
+                next_note++;
+                if (current_sound == END_SOUND) {
+                    sound_stop();
+                    music_status = MUSIC_END;
+                    return;
                 }
-                music_progress++;
-                break;
-            case MUSIC_END:
-                sound_stop();
-                break;
-            case MUSIC_PAUSE:
-                sound_stop();
-                music_status = MUSIC_PAUSING;
-                break;
-            case MUSIC_PAUSING:
-                break;
-            case MUSIC_RESUME:
-                if (current_sound != NULL_SOUND) sound_buzz(current_sound);
-                music_status = MUSIC_PLAYING;
-                break;
-            case MUSIC_START:
-                next_note = 0;
-                music_progress = 0;
-                next_note_timestamp = current_music[next_note].timestamp;
-                current_sound = NULL_SOUND;
-                music_status = MUSIC_PLAYING;
-                break;
-        }
+                else if (current_sound == NULL_SOUND) {
+                    sound_stop();
+                    next_note_timestamp = current_music[next_note].timestamp;
+                }
+                else if (current_sound >= BPM_CHANGE_90 && current_sound <= BPM_CHANGE_720) {
+                    switch (current_sound) {
+                        case BPM_CHANGE_90: set_bpm(BPM_90); break;
+                        case BPM_CHANGE_180: set_bpm(BPM_180); break;
+                        case BPM_CHANGE_360: set_bpm(BPM_360); break;
+                        case BPM_CHANGE_720: set_bpm(BPM_720); break;
+                    }
+                    next_note_timestamp = current_music[next_note].timestamp;
+                }
+                else {
+                    sound_buzz(current_sound);
+                    next_note_timestamp = current_music[next_note].timestamp;
+                }
+            }
+            music_progress++;
+            break;
+        case MUSIC_END:
+            sound_stop();
+            music_status = MUSIC_ENDING;
+            break;
+        case MUSIC_ENDING:
+            break;
+        case MUSIC_PAUSE:
+            sound_stop();
+            music_status = MUSIC_PAUSING;
+            break;
+        case MUSIC_PAUSING:
+            break;
+        case MUSIC_RESUME:
+            if (current_sound != NULL_SOUND) sound_buzz(current_sound);
+            music_status = MUSIC_PLAYING;
+            break;
+        case MUSIC_START:
+            next_note = 0;
+            music_progress = 0;
+            next_note_timestamp = current_music[next_note].timestamp;
+            current_sound = NULL_SOUND;
+            music_status = MUSIC_PLAYING;
+            break;
     }
+    P03 = 0;
 }
 
 void music_init() {
@@ -125,5 +130,4 @@ void music_init() {
     current_sound = END_SOUND;
     music_status = MUSIC_END;
     set_bpm(BPM_180);
-    music_tickflag = 0;
 }

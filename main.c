@@ -5,6 +5,8 @@
 #include "data.h"
 #include "ui.h"
 
+bit master_tickflag;
+
 void timer_init() {
     // Timer 0 used as buzzer sound generator
     // Timer 1 used as BPM/systick generator
@@ -22,11 +24,14 @@ void main() {
     music_init();
     key_init();
     lcd_init();
+    master_tickflag = 0;
     while (1) {
+        while (!master_tickflag);
+        master_tickflag = 0;
         key_tick_simplified();
         ui_tick();
-        music_tick();
         lcd_tick();
+        music_tick();
     }
 }
 
@@ -39,7 +44,10 @@ void timer0_isr() interrupt 1 {
 void timer1_isr() interrupt 3 {
     TH1 = (unsigned char)(t1_reload_value >> 8);
     TL1 = (unsigned char)(t1_reload_value);
-    music_tickflag = 1;
-    // music2_tickflag = 1;
-    key_tickflag = 1;
+    
+    P00 = 1;
+
+    master_tickflag = 1;
+    
+    P00 = 0;
 }
