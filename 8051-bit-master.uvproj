@@ -431,6 +431,36 @@
               <FileType>1</FileType>
               <FilePath>.\data.c</FilePath>
             </File>
+            <File>
+              <FileName>chart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\chart.c</FilePath>
+            </File>
+            <File>
+              <FileName>chart.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\chart.h</FilePath>
+            </File>
+            <File>
+              <FileName>gameplay.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\gameplay.c</FilePath>
+            </File>
+            <File>
+              <FileName>gameplay.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\gameplay.h</FilePath>
+            </File>
+            <File>
+              <FileName>buzzer2.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\buzzer2.c</FilePath>
+            </File>
+            <File>
+              <FileName>buzzer2.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\buzzer2.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

@@ -4,8 +4,7 @@
 
 #include <STC89C5xRC.H>
 
-#define BUZZER P20
-#define BUZZER2 P21
+#define BUZZER P21
 
 #define C3 0
 #define Db3 1
@@ -45,17 +44,21 @@
 #define B5 35
 #define C6 36
 
-#define BPM_CHANGE_90 250
-#define BPM_CHANGE_180 251
+#define BPM_CHANGE_57 248
+#define BPM_CHANGE_90 249
+#define BPM_CHANGE_180 250
+#define BPM_CHANGE_321 251
 #define BPM_CHANGE_360 252
 #define BPM_CHANGE_720 253
 #define NULL_SOUND 254
 #define END_SOUND 255
 
-#define BPM_90 0
-#define BPM_180 1
-#define BPM_360 2
-#define BPM_720 3
+#define BPM_57 0
+#define BPM_90 1
+#define BPM_180 2
+#define BPM_321 3
+#define BPM_360 4
+#define BPM_720 5
 
 #define MUSIC_END 0
 #define MUSIC_PAUSE 1

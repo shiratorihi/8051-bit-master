@@ -2,18 +2,20 @@
 #include "lcd.h"
 #include "key.h"
 #include "music.h"
+#include "buzzer2.h"
+#include "chart.h"
 #include "data.h"
+#include "gameplay.h"
 
 unsigned char ui_status;
 
 void ui_tick() {
-    
-    P02 = 1;
     if (key_flag[0] == 1) { // Key 1 pressed
         key_flag[0] = 0;
         switch (ui_status) {
             case UI_MENU:
                 current_music = music_list[selected_music_id];
+                current_chart = chart_list[selected_music_id];
                 lcd_scroll_phase = 0;
                 lcd_scroll_phase_counter = 0;
                 music_status = MUSIC_START;
@@ -43,6 +45,7 @@ void ui_tick() {
                 if (selected_music_id == 255) selected_music_id = MAX_SONG_ID;
                 break;
             case UI_PLAYING:
+                gameplay_key1_pressed = 1;
                 break;
         }
     }
@@ -56,6 +59,7 @@ void ui_tick() {
                 if (selected_music_id > MAX_SONG_ID) selected_music_id = 0;
                 break;
             case UI_PLAYING:
+                gameplay_key2_pressed = 1;
                 break;
         }
     }
@@ -73,7 +77,6 @@ void ui_tick() {
                 break;
         }
     }
-    P02 = 0;
 }
 
 void ui_init() {

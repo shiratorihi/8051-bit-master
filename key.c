@@ -4,7 +4,7 @@ unsigned char key[4];
 unsigned char key_status[4];
 //unsigned char key_tickcount[4];
 unsigned char key_flag[4];
-//bit key_tickflag;
+bit key_sound_flag;
 //bit ui_flag;
 
 #define KEY1 P11
@@ -62,7 +62,6 @@ unsigned char key_flag[4];
 void key_tick_simplified() {
     unsigned char i;
     
-    P01 = 1;
     key[KEY1ID] = KEY1;
     key[KEY2ID] = KEY2;
     key[KEY3ID] = KEY3;
@@ -75,6 +74,7 @@ void key_tick_simplified() {
             case KEY_PRESSED:
                 key_status[i] = KEY_DOWN;
                 key_flag[i] = 1;
+                key_sound_flag = 1;
                 //ui_flag = 1;
                 break;
             case KEY_DOWN:
@@ -85,7 +85,6 @@ void key_tick_simplified() {
                 break;
         }
     }
-    P01 = 0;
 }
 
 void key_init() {

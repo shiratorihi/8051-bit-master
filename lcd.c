@@ -147,9 +147,6 @@ void str_truncate_scroll(unsigned char *strin, unsigned char *strout, unsigned c
 
 void lcd_tick() {
     unsigned char i;
-    
-    P04 = 1;
-    P05 = 1;
 
     switch (ui_status) {
         case UI_ENTER_MENU:
@@ -191,18 +188,11 @@ void lcd_tick() {
             display_add_element(strbuf, 26, uitos(music_progress, strbuf), 1);
             break;
     }
-    P05 = 0;
-    
-    P06 = 1;
     display_update();
-    P06 = 0;
     
-    P07 = 1;
     lcd_scroll_phase_counter++;
     if (lcd_scroll_phase_counter >= 20) {
         lcd_scroll_phase_counter = 0;
         lcd_scroll_phase++;
     }
-    P07 = 0;
-    P04 = 0;
 }

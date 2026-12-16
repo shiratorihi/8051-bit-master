@@ -13,6 +13,7 @@ code unsigned int sound_table[] = {
 
 code unsigned int bpm_table[] = {
     // Overflow rate equ. 64th note with 4/4 time
+    0,     // BPM 53
     27145, // BPM 90
     46345, // BPM 180
     55945, // BPM 360
@@ -30,8 +31,10 @@ code unsigned int sound_table[] = {
 
 code unsigned int bpm_table[] = {
     // Overflow rate equ. 64th note with 4/4 time
+    0,     // BPM 57
     23878, // BPM 90
     44712, // BPM 180
+    53863, // BPM 321
     55128, // BPM 360
     60337  // BPM 720
 };
@@ -65,8 +68,6 @@ static void sound_stop() {
 }
 
 void music_tick() {
-    
-    P03 = 1;
     switch (music_status) {
         case MUSIC_PLAYING:
             while (music_progress == next_note_timestamp) {
@@ -81,8 +82,9 @@ void music_tick() {
                     sound_stop();
                     next_note_timestamp = current_music[next_note].timestamp;
                 }
-                else if (current_sound >= BPM_CHANGE_90 && current_sound <= BPM_CHANGE_720) {
+                else if (current_sound >= BPM_CHANGE_57 && current_sound <= BPM_CHANGE_720) {
                     switch (current_sound) {
+                        case BPM_CHANGE_57: set_bpm(BPM_57); break;
                         case BPM_CHANGE_90: set_bpm(BPM_90); break;
                         case BPM_CHANGE_180: set_bpm(BPM_180); break;
                         case BPM_CHANGE_360: set_bpm(BPM_360); break;
@@ -121,7 +123,6 @@ void music_tick() {
             music_status = MUSIC_PLAYING;
             break;
     }
-    P03 = 0;
 }
 
 void music_init() {
