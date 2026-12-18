@@ -68,7 +68,7 @@ void lcd_init() {
     lcd_scroll_phase_counter = 0;
 }
 
-void display_add_element(unsigned char *str, unsigned char pos, unsigned char len, bit align) {
+void display_add_element_code(unsigned char code *str, unsigned char pos, unsigned char len, bit align) {
     unsigned char i;
     
     if (align == 0) {
@@ -83,6 +83,21 @@ void display_add_element(unsigned char *str, unsigned char pos, unsigned char le
     }
 }
 
+void display_add_element_data(unsigned char pos, unsigned char len, bit align) {
+    unsigned char i;
+    
+    if (align == 0) {
+        for (i = 0; i < len; i++) {
+            if (strbuf[i]) lcd_buffer[pos + i] = strbuf[i];
+        }
+    }
+    else {
+        for (i = 0; i < len; i++) {
+            if (strbuf[i]) lcd_buffer[pos - len + 1 + i] = strbuf[i];
+        }
+    }
+}
+
 void display_update() {
     unsigned char i;
     lcd_write_command(0x80); // Change cursor to start of line 1
@@ -91,55 +106,55 @@ void display_update() {
     for (i = 16; i < 32; i++) lcd_write_data(lcd_buffer[i]);
 }
 
-unsigned char uitos(unsigned int num, unsigned char *str) {
+unsigned char uitos(unsigned int num) {
     unsigned char tmp[6];
     unsigned char i = 0, j = 0;
     if (num == 0) {
-        str[0] = '0';
+        strbuf[0] = '0';
         return 1;
     }
     while (num) {
         tmp[i++] = '0' + (num % 10);
         num /= 10;
     }
-    while (i) str[j++] = tmp[--i];
+    while (i) strbuf[j++] = tmp[--i];
     return j;
 }
 
-void uctoast(unsigned char num, unsigned char *str) {
+void uctoast(unsigned char num) {
     unsigned char i = 0;
     while (num) {
-        str[i] = '*';
+        strbuf[i] = '*';
         i++;
         num--;
     }
 }
 
-void str_truncate_scroll(unsigned char *strin, unsigned char *strout, unsigned char outlen, unsigned char phase) {
+void str_truncate_scroll(unsigned char code *strin, unsigned char outlen, unsigned char phase) {
     unsigned char inlen = 0;
     unsigned char diff, i, offset_phase;
     while (strin[inlen] != '\0') inlen++;
     
     if (inlen <= outlen) {
-        for (i = 0; i < inlen; i++) strout[i] = strin[i];
-        for (i = inlen; i < outlen; i++) strout[i] = ' ';
+        for (i = 0; i < inlen; i++) strbuf[i] = strin[i];
+        for (i = inlen; i < outlen; i++) strbuf[i] = ' ';
     }
     else {
         diff = inlen - outlen;
         offset_phase = phase % (diff + 1 + 8);
         if (offset_phase < 4) {
             for (i = 0; i < outlen; i++) {
-                strout[i] = strin[i];
+                strbuf[i] = strin[i];
             }
         }
         else if (offset_phase > diff + 4) {
             for (i = 0; i < outlen; i++) {
-                strout[i] = strin[i + diff];
+                strbuf[i] = strin[i + diff];
             }
         }
         else {
             for (i = 0; i < outlen; i++) {
-                strout[i] = strin[i + offset_phase - 4];
+                strbuf[i] = strin[i + offset_phase - 4];
             }
         }
     }
@@ -150,42 +165,42 @@ void lcd_tick() {
 
     switch (ui_status) {
         case UI_ENTER_MENU:
-            display_add_element(numbering_text, 0, 4, 0);
-            display_add_element(bpm_text, 31, 3, 1);
+            display_add_element_code(numbering_text, 0, 4, 0);
+            display_add_element_code(bpm_text, 31, 3, 1);
             ui_status = UI_MENU;
             break;
         case UI_MENU:
             lcd_buffer[1] = '0';
-            display_add_element(strbuf, 2, uitos(selected_music_id + 1, strbuf), 1);
+            display_add_element_data(2, uitos(selected_music_id + 1), 1);
             
-            str_truncate_scroll(music_entry[selected_music_id].music_name, strbuf, 12, lcd_scroll_phase);
-            display_add_element(strbuf, 4, 12, 0);
+            str_truncate_scroll(music_entry[selected_music_id].music_name, 12, lcd_scroll_phase);
+            display_add_element_data(4, 12, 0);
             
             for (i = 16; i < 26; i++) lcd_buffer[i] = ' ';
-            uctoast(music_entry[selected_music_id].difficulty, strbuf);
-            display_add_element(strbuf, 16, music_entry[selected_music_id].difficulty, 0);
+            uctoast(music_entry[selected_music_id].difficulty);
+            display_add_element_data(16, music_entry[selected_music_id].difficulty, 0);
             
             lcd_buffer[28] = ' ';
-            display_add_element(strbuf, 26, uitos(music_entry[selected_music_id].music_bpm, strbuf), 0);
+            display_add_element_data(26, uitos(music_entry[selected_music_id].music_bpm), 0);
             break;
         case UI_ENTER_PLAYING:
-            display_add_element(progressing_text, 23, 9, 0);
-            display_add_element(strbuf, 31, uitos(music_entry[selected_music_id].music_len, strbuf), 1);
-            display_add_element(playin_text, 16, 6, 0);
+            display_add_element_code(progressing_text, 23, 9, 0);
+            display_add_element_data(31, uitos(music_entry[selected_music_id].music_len), 1);
+            display_add_element_code(playin_text, 16, 6, 0);
             lcd_buffer[22] = ' ';
             ui_status = UI_PLAYING;
             break;
         case UI_PLAYING:
-            str_truncate_scroll(music_entry[selected_music_id].music_name, strbuf, 16, lcd_scroll_phase);
-            display_add_element(strbuf, 0, 16, 0);
+            str_truncate_scroll(music_entry[selected_music_id].music_name, 16, lcd_scroll_phase);
+            display_add_element_data(0, 16, 0);
             switch (music_status) {
-                case MUSIC_END: display_add_element(ended_text, 16, 6, 0); break;
-                case MUSIC_PAUSE: display_add_element(paused_text, 16, 6, 0); break;
-                case MUSIC_RESUME: display_add_element(playin_text, 16, 6, 0); break;
-                case MUSIC_START: display_add_element(playin_text, 16, 6, 0); break;
+                case MUSIC_END: display_add_element_code(ended_text, 16, 6, 0); break;
+                case MUSIC_PAUSE: display_add_element_code(paused_text, 16, 6, 0); break;
+                case MUSIC_RESUME: display_add_element_code(playin_text, 16, 6, 0); break;
+                case MUSIC_START: display_add_element_code(playin_text, 16, 6, 0); break;
             }
-            display_add_element(progressing_text, 23, 3, 0);
-            display_add_element(strbuf, 26, uitos(music_progress, strbuf), 1);
+            display_add_element_code(progressing_text, 23, 3, 0);
+            display_add_element_data(26, uitos(music_progress), 1);
             break;
     }
     display_update();

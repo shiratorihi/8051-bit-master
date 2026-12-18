@@ -7,6 +7,7 @@
 #include "chart.h"
 #include "buzzer2.h"
 #include "gameplay.h"
+#include "max7219.h"
 
 bit master_tickflag;
 
@@ -39,14 +40,29 @@ void main() {
     while (1) {
         while (!master_tickflag);
         master_tickflag = 0;
+        P03 = 0;
         
+        P04 = 1;
         key_tick_simplified();
+        P04 = 0;
+        P05 = 1;
         ui_tick();
-        chart_tick_simplified();
+        P05 = 0;
+        P06 = 1;
+        chart_tick();
+        P06 = 0;
+        P07 = 1;
         gameplay_tick();
+        P07 = 0;
+        P24 = 1;
         music_tick();
+        P24 = 0;
+        P23 = 1;
         buzzer2_tick();
+        P23 = 0;
+        P10 = 1;
         lcd_tick();
+        P10 = 0;
     }
 }
 
@@ -61,6 +77,7 @@ void timer1_isr() interrupt 3 {
     TL1 = (unsigned char)(t1_reload_value);
 
     master_tickflag = 1;
+    P03 = 1;
 }
 
 void timer2_isr() interrupt 5 {

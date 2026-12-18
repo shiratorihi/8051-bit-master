@@ -2,4 +2,4 @@
 #define __DATA_H__
 #endif
 
-#define MAX_SONG_ID 4
+#define MAX_SONG_ID 5

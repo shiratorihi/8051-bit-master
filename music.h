@@ -73,7 +73,7 @@ typedef struct {
     unsigned int timestamp;
 } music_data_t;
 
-typedef music_data_t *music_ptr_p;
+typedef music_data_t code *music_ptr_p;
 
 extern code music_ptr_p music_list[];
 extern music_ptr_p current_music;
@@ -83,7 +83,7 @@ extern unsigned int music_progress;
 extern unsigned char music_status;
 
 typedef struct {
-    unsigned char *music_name;
+    unsigned char code *music_name;
     unsigned int music_bpm;
     unsigned char difficulty;
     unsigned int music_len;
@@ -98,8 +98,6 @@ extern unsigned int t1_reload_value;
 extern unsigned char current_sound;
 extern unsigned int music_progress;
 extern unsigned int next_note, next_note_timestamp;
-
-//extern bit music_tickflag; //, music2_tickflag;
 
 void set_bpm(unsigned char bpm_index);
 void music_tick();

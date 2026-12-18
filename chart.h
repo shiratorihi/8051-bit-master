@@ -8,7 +8,7 @@
 #define OFF 1
 
 typedef unsigned int chart_data_t;
-typedef chart_data_t *chart_ptr_p;
+typedef chart_data_t code *chart_ptr_p;
 
 extern code chart_ptr_p chart_list[];
 extern chart_ptr_p current_chart;

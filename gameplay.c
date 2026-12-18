@@ -2,6 +2,7 @@
 #include "music.h"
 #include "chart.h"
 #include "buzzer2.h"
+#include "max7219.h"
 
 #define RED_LED P25
 #define YELLOW_LED P26
@@ -24,6 +25,17 @@ bit gameplay_key1_pressed, gameplay_key2_pressed;
 bit press_sound_flag;
 bit not_pressed;
 bit chart_finished;
+
+void seg_display(unsigned int dat) {
+    unsigned char i, digit;
+    digit = 8;
+    while (digit) {
+        i = dat % 10;
+        dat /= 10;
+        max7219_writereg(9 - digit, i & 0x0F);
+        digit--;
+    }
+}
 
 void evaluate_press() {
     diff = music_progress - next_play_note_timestamp;
@@ -57,6 +69,9 @@ void evaluate_press() {
 }
 
 void gameplay_init() {
+    selected_max7219 = 1;
+    max7219_7seg_init();
+    
     gameplay_key1_pressed = 0;
     gameplay_key2_pressed = 0;
     press_sound_flag = 0;
@@ -65,6 +80,8 @@ void gameplay_init() {
 }
 
 void gameplay_tick() {
+    selected_max7219 = 1;
+    seg_display(music_progress);
     switch (music_status) {
         case MUSIC_START:
             next_play_note = 0;
