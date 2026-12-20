@@ -34,17 +34,17 @@ void max7219_7seg_init() {
     max7219_writereg(0x0C, 0x01); // Shutdown mode off
     max7219_writereg(0x0B, 0x07); // Scan all 8 digits
     max7219_writereg(0x09, 0xFF); // Decode all 8 digits
-    max7219_writereg(0x0A, 0x00); // Intensity
-    max7219_writereg(0x0F, 0x00); // Display test off
+    //max7219_writereg(0x0A, 0x00); // Intensity
+    //max7219_writereg(0x0F, 0x00); // Display test off
     max7219_clear();
 }
 
 void max7219_chart_init() {
     max7219_writereg(0x0C, 0x01); // Shutdown mode off
     max7219_writereg(0x0B, 0x07); // Scan all 8 digits
-    max7219_writereg(0x09, 0x00); // Decode no digits
-    max7219_writereg(0x0A, 0x00); // Intensity
-    max7219_writereg(0x0F, 0x00); // Display test off
+    //max7219_writereg(0x09, 0x00); // Decode no digits
+    //max7219_writereg(0x0A, 0x00); // Intensity
+    //max7219_writereg(0x0F, 0x00); // Display test off
     max7219_clear();
 }
 

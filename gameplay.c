@@ -28,12 +28,10 @@ bit chart_finished;
 
 void seg_display(unsigned int dat) {
     unsigned char i, digit;
-    digit = 8;
-    while (digit) {
+    for (digit = 1; digit < 5; digit++) {
         i = dat % 10;
         dat /= 10;
-        max7219_writereg(9 - digit, i & 0x0F);
-        digit--;
+        max7219_writereg(digit, i);
     }
 }
 
