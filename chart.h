@@ -14,5 +14,4 @@ extern code chart_ptr_p chart_list[];
 extern chart_ptr_p current_chart;
 
 void chart_tick();
-void chart_tick_simplified();
 void chart_init();

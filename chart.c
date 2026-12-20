@@ -34,11 +34,11 @@ void array_shift_left(bit fill) {
 }
 
 void chart_init() {
-    selected_max7219 = 0;
+    //selected_max7219 = 0;
     max7219_chart_init();
     
-    chart_tickcount = 0;
-    chart_phase = 0;
+    //chart_tickcount = 0;
+    //chart_phase = 0;
 }
 
 void chart_tick() {

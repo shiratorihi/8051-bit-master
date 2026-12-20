@@ -10,8 +10,8 @@
 unsigned char ui_status;
 
 void ui_tick() {
-    if (key_flag[0] == 1) { // Key 1 pressed
-        key_flag[0] = 0;
+    if (key1_flag == 1) { // Key 1 pressed
+        key1_flag = 0;
         switch (ui_status) {
             case UI_MENU:
                 current_music = music_list[selected_music_id];
@@ -35,8 +35,8 @@ void ui_tick() {
                 }
         }
     }
-    if (key_flag[1] == 1) { // Key 2 pressed
-        key_flag[1] = 0;
+    if (key2_flag == 1) { // Key 2 pressed
+        key2_flag = 0;
         switch (ui_status) {
             case UI_MENU:
                 selected_music_id--;
@@ -49,8 +49,8 @@ void ui_tick() {
                 break;
         }
     }
-    if (key_flag[2] == 1) { // Key 3 pressed
-        key_flag[2] = 0;
+    if (key3_flag == 1) { // Key 3 pressed
+        key3_flag = 0;
         switch (ui_status) {
             case UI_MENU:
                 selected_music_id++;
@@ -63,8 +63,8 @@ void ui_tick() {
                 break;
         }
     }
-    if (key_flag[3] == 1) { // Key 4 pressed
-        key_flag[3] = 0;
+    if (key4_flag == 1) { // Key 4 pressed
+        key4_flag = 0;
         switch (ui_status) {
             case UI_MENU:
                 break;
@@ -79,6 +79,6 @@ void ui_tick() {
     }
 }
 
-void ui_init() {
-    ui_status = UI_ENTER_MENU;
-}
+//void ui_init() {
+//    ui_status = UI_ENTER_MENU;
+//}

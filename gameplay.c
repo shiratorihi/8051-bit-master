@@ -72,11 +72,11 @@ void gameplay_init() {
     selected_max7219 = 1;
     max7219_7seg_init();
     
-    gameplay_key1_pressed = 0;
-    gameplay_key2_pressed = 0;
-    press_sound_flag = 0;
-    chart_finished = 0;
-    current_light = NONE;
+    //gameplay_key1_pressed = 0;
+    //gameplay_key2_pressed = 0;
+    //press_sound_flag = 0;
+    //chart_finished = 0;
+    //current_light = NONE;
 }
 
 void gameplay_tick() {

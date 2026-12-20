@@ -1,101 +1,75 @@
 #include "key.h"
 
-unsigned char key[4];
-unsigned char key_status[4];
-//unsigned char key_tickcount[4];
-unsigned char key_flag[4];
+bit key1_status, key2_status, key3_status, key4_status;
+bit key1_flag, key2_flag, key3_flag, key4_flag;
 bit key_sound_flag;
-//bit ui_flag;
 
 #define KEY1 P11
-#define KEY1ID 0
 #define KEY2 P12
-#define KEY2ID 1
 #define KEY3 P13
-#define KEY3ID 2
 #define KEY4 P14
-#define KEY4ID 3
 
-#define KEY_UP 0
+//#define KEY_UP 0
+//#define KEY_PRESSED 1
+//#define KEY_DOWN 2
+//#define KEY_LIFTED 3
+
+#define KEY_LIFTED 0
 #define KEY_PRESSED 1
-#define KEY_DOWN 2
-#define KEY_LIFTED 3
 
-//void key_tick() {
-//    unsigned char i;
-//    if (key_tickflag == 1) {
-//        key_tickflag = 0;
-//        key[KEY1ID] = KEY1;
-//        key[KEY2ID] = KEY2;
-//        key[KEY3ID] = KEY3;
-//        key[KEY4ID] = KEY4;
-//        for (i = 0; i < 4; i++) {
-//            switch (key_status[i]) {
-//                case KEY_UP:
-//                    if (key[i] == 0) key_tickcount[i]++;
-//                    else key_tickcount[i] = 0;
-//                    if (key_tickcount[i] >= 2) {
-//                        key_tickcount[i] = 0;
-//                        key_status[i] = KEY_PRESSED;
-//                    }
-//                    break;
-//                case KEY_PRESSED:
-//                    key_status[i] = KEY_DOWN;
-//                    key_flag[i] = 1;
-//                    break;
-//                case KEY_DOWN:
-//                    if (key[i] == 1) key_tickcount[i]++;
-//                    else key_tickcount[i] = 0;
-//                    if (key_tickcount[i] >= 2) {
-//                        key_tickcount[i] = 0;
-//                        key_status[i] = KEY_LIFTED;
-//                    }
-//                    break;
-//                case KEY_LIFTED:
-//                    key_status[i] = KEY_UP;
-//                    break;
-//            }
-//        }
-//    }
-//}
-
-void key_tick_simplified() {
-    unsigned char i;
-    
-    key[KEY1ID] = KEY1;
-    key[KEY2ID] = KEY2;
-    key[KEY3ID] = KEY3;
-    key[KEY4ID] = KEY4;
-    for (i = 0; i < 4; i++) {
-        switch (key_status[i]) {
-            case KEY_UP:
-                if (key[i] == 0) key_status[i] = KEY_PRESSED;
-                break;
-            case KEY_PRESSED:
-                key_status[i] = KEY_DOWN;
-                key_flag[i] = 1;
-                key_sound_flag = 1;
-                //ui_flag = 1;
-                break;
-            case KEY_DOWN:
-                if (key[i] == 1) key_status[i] = KEY_LIFTED;
-                break;
-            case KEY_LIFTED:
-                key_status[i] = KEY_UP;
-                break;
+void key_tick() {
+    if (key1_status == KEY_LIFTED) {
+        if (KEY1 == 0) {
+            key1_status = KEY_PRESSED;
+            key1_flag = 1;
+            key_sound_flag = 1;
         }
+    } else {
+        if (KEY1 == 1) key1_status = KEY_LIFTED;
+    }
+    
+    if (key2_status == KEY_LIFTED) {
+        if (KEY2 == 0) {
+            key2_status = KEY_PRESSED;
+            key2_flag = 1;
+            key_sound_flag = 1;
+        }
+    } else {
+        if (KEY2 == 1) key2_status = KEY_LIFTED;
+    }
+    
+    if (key3_status == KEY_LIFTED) {
+        if (KEY3 == 0) {
+            key3_status = KEY_PRESSED;
+            key3_flag = 1;
+            key_sound_flag = 1;
+        }
+    } else {
+        if (KEY3 == 1) key3_status = KEY_LIFTED;
+    }
+    
+    if (key4_status == KEY_LIFTED) {
+        if (KEY4 == 0) {
+            key4_status = KEY_PRESSED;
+            key4_flag = 1;
+            key_sound_flag = 1;
+        }
+    } else {
+        if (KEY4 == 1) key4_status = KEY_LIFTED;
     }
 }
 
-void key_init() {
-    unsigned char i;
-    for (i = 0; i < 4; i++) {
-        key_status[i] = KEY_UP;
-        //key_tickcount[i] = 0;
-        key_flag[i] = 0;
-    }
-    KEY1 = 1;
-    KEY2 = 1;
-    KEY3 = 1;
-    KEY4 = 1;
-}
+//void key_init() {
+//    key1_status = KEY_LIFTED;
+//    key1_flag = 0;
+//    key2_status = KEY_LIFTED;
+//    key2_flag = 0;
+//    key3_status = KEY_LIFTED;
+//    key3_flag = 0;
+//    key4_status = KEY_LIFTED;
+//    key4_flag = 0;
+//    KEY1 = 1;
+//    KEY2 = 1;
+//    KEY3 = 1;
+//    KEY4 = 1;
+//}

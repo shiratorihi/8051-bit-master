@@ -126,9 +126,9 @@ void music_tick() {
 }
 
 void music_init() {
-    selected_music_id = 0;
-    music_progress = 0;
+    //selected_music_id = 0;
+    //music_progress = 0;
     current_sound = END_SOUND;
-    music_status = MUSIC_END;
+    //music_status = MUSIC_END; // MUSIC_END is 0
     set_bpm(BPM_180);
 }
