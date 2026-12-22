@@ -412,11 +412,6 @@
               <FilePath>.\music.h</FilePath>
             </File>
             <File>
-              <FileName>data.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\data.h</FilePath>
-            </File>
-            <File>
               <FileName>ui.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\ui.c</FilePath>
@@ -430,6 +425,11 @@
               <FileName>data.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\data.c</FilePath>
+            </File>
+            <File>
+              <FileName>data.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\data.h</FilePath>
             </File>
             <File>
               <FileName>chart.c</FileName>

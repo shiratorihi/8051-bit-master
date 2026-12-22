@@ -1,6 +1,5 @@
 #ifndef __KEY_H__
 #define __KEY_H__
-#endif
 
 #include <STC89C5xRC.H>
 
@@ -10,3 +9,5 @@ extern bit key_sound_flag;
 
 void key_tick();
 //void key_init();
+
+#endif

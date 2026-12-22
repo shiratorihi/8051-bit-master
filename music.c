@@ -40,7 +40,7 @@ code unsigned int bpm_table[] = {
 };
 #endif
 
-unsigned char selected_music_id;
+
 music_ptr_p current_music;
 
 unsigned int t0_reload_value;
@@ -71,7 +71,7 @@ void music_tick() {
     switch (music_status) {
         case MUSIC_PLAYING:
             while (music_progress == next_note_timestamp) {
-                current_sound = current_music[next_note].sound;
+                current_sound = current_music[next_note][NOTE];
                 next_note++;
                 if (current_sound == END_SOUND) {
                     sound_stop();
@@ -80,22 +80,17 @@ void music_tick() {
                 }
                 else if (current_sound == NULL_SOUND) {
                     sound_stop();
-                    next_note_timestamp = current_music[next_note].timestamp;
-                }
-                else if (current_sound >= BPM_CHANGE_57 && current_sound <= BPM_CHANGE_720) {
-                    switch (current_sound) {
-                        case BPM_CHANGE_57: set_bpm(BPM_57); break;
-                        case BPM_CHANGE_90: set_bpm(BPM_90); break;
-                        case BPM_CHANGE_180: set_bpm(BPM_180); break;
-                        case BPM_CHANGE_360: set_bpm(BPM_360); break;
-                        case BPM_CHANGE_720: set_bpm(BPM_720); break;
-                    }
-                    next_note_timestamp = current_music[next_note].timestamp;
+                    //next_note_timestamp += current_music[next_note][DTIME];
                 }
                 else {
                     sound_buzz(current_sound);
-                    next_note_timestamp = current_music[next_note].timestamp;
+                    //next_note_timestamp += current_music[next_note][DTIME];
                 }
+                while (current_music[next_note][NOTE] == BPM_CHANGE) {
+                    set_bpm(current_music[next_note][DTIME]);
+                    next_note++;
+                }
+                next_note_timestamp += current_music[next_note][DTIME];
             }
             music_progress++;
             break;
@@ -118,7 +113,11 @@ void music_tick() {
         case MUSIC_START:
             next_note = 0;
             music_progress = 0;
-            next_note_timestamp = current_music[next_note].timestamp;
+            while (current_music[next_note][NOTE] == BPM_CHANGE) {
+                set_bpm(current_music[next_note][DTIME]);
+                next_note++;
+            }
+            next_note_timestamp = current_music[next_note][DTIME];
             current_sound = NULL_SOUND;
             music_status = MUSIC_PLAYING;
             break;
@@ -126,7 +125,7 @@ void music_tick() {
 }
 
 void music_init() {
-    //selected_music_id = 0;
+    //selected_id = 0;
     //music_progress = 0;
     current_sound = END_SOUND;
     //music_status = MUSIC_END; // MUSIC_END is 0

@@ -1,6 +1,5 @@
 #ifndef __MAX7219_H__
 #define __MAX7219_H__
-#endif
 
 #include <STC89C5xRC.H>
 
@@ -13,3 +12,5 @@ void max7219_clear();
 
 //void max7219_7seg_display(unsigned int dat);
 //void max7219_chart_display(unsigned char data *dat);
+
+#endif

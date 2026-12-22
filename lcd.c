@@ -17,6 +17,22 @@
 
 unsigned char lcd_scroll_phase, lcd_scroll_phase_counter;
 
+code mode_entry_t mode_entry[] = {
+    {"Rhythm Game Mode",
+    "Play rhythm games, aiming for score.",
+    UI_GAME_MENU},
+    {"Appreciate Mode",
+    "Listen to different songs.",
+    UI_APPR_MENU
+    }
+};
+
+code unsigned char title_text[] = {'8', '0', '5', '1', '-', 'B', 'i', 't', '-', 'M', 'a', 's', 't', 'e', 'r', ' '};
+code unsigned char ver_text[] = {'v', '0', '.', '1', '|'};
+code unsigned char subtitle_text[] = {'P', 'r', 'e', 's', 's', ' ', 'S', 'T', 'A', 'R', 'T'};
+
+code unsigned char modesel_text[] = {'S', 'e', 'l', 'e', 'c', 't', ' ', 'M', 'o', 'd', 'e'};
+
 code unsigned char numbering_text[] = {'#', '0', ' ', '|'};
 code unsigned char bpm_text[] = {'B', 'P', 'M'};
 code unsigned char ended_text[] = {'E', 'n', 'd', 'e', 'd', ' '};
@@ -144,38 +160,56 @@ void lcd_tick() {
     unsigned char i;
 
     switch (ui_status) {
-        case UI_ENTER_MENU:
-            display_add_element(0, numbering_text, 4, 0);
-            display_add_element(31, bpm_text, 3, 1);
-            ui_status = UI_MENU;
+        case UI_TITLE:
+            if (entering_new_ui) {
+                display_add_element(0, title_text, 16, 0);
+                display_add_element(16, ver_text, 5, 0);
+            }
+            if (lcd_scroll_phase & 2) {
+                lcd_write_command(0xC5); // Set cursor pos
+                for (i = 0; i < 11; i++) {
+                    lcd_write_data(' ');
+                }
+            } else {
+                display_add_element(21, subtitle_text, 11, 0);
+            }
             break;
-        case UI_MENU:
+        case UI_MODE_SELECT:
+            str_scroll_add_element(0, mode_entry[selected_id].mode_name, 16, lcd_scroll_phase);
+            str_scroll_add_element(16, mode_entry[selected_id].mode_intro, 16, lcd_scroll_phase);
+            break;
+        case UI_GAME_MENU:
+            if (entering_new_ui) {
+                display_add_element(0, numbering_text, 4, 0);
+                display_add_element(31, bpm_text, 3, 1);
+            }
+            
             lcd_write_command(0x81); // Set cursor pos
             lcd_write_data('0');
-            uitos_add_element(2, selected_music_id + 1);
+            uitos_add_element(2, selected_id + 1);
             
-            str_scroll_add_element(4, music_entry[selected_music_id].music_name, 12, lcd_scroll_phase);
+            str_scroll_add_element(4, music_entry[selected_id].music_name, 12, lcd_scroll_phase);
             
             //for (i = 16; i < 26; i++) lcd_buffer[i] = ' '; // Now 16-27
             lcd_write_command(0xC0); // Set cursor pos
             for (i = 0; i < 11; i++) {
                 lcd_write_data(' ');
             }
-            uctoast_add_element(16, music_entry[selected_music_id].difficulty);
+            uctoast_add_element(16, music_entry[selected_id].difficulty);
             
-            uitos_add_element(28, music_entry[selected_music_id].music_bpm);
+            uitos_add_element(28, music_entry[selected_id].music_bpm);
             break;
-        case UI_ENTER_PLAYING:
-            display_add_element(23, progressing_text, 8, 0);
-            uitos_add_element(31, music_entry[selected_music_id].music_len);
-            display_add_element(16, playin_text, 6, 0);
-            //lcd_buffer[22] = ' ';
-            lcd_write_command(0xC6); // Set cursor pos
-            lcd_write_data(' ');
-            ui_status = UI_PLAYING;
-            break;
-        case UI_PLAYING:
-            str_scroll_add_element(0, music_entry[selected_music_id].music_name, 16, lcd_scroll_phase);
+        case UI_GAME_PLAYING:
+            if (entering_new_ui) {
+                display_add_element(23, progressing_text, 8, 0);
+                uitos_add_element(31, music_entry[selected_id].music_len);
+                display_add_element(16, playin_text, 6, 0);
+                //lcd_buffer[22] = ' ';
+                lcd_write_command(0xC6); // Set cursor pos
+                lcd_write_data(' ');
+            }
+            
+            str_scroll_add_element(0, music_entry[selected_id].music_name, 16, lcd_scroll_phase);
             switch (music_status) {
                 case MUSIC_END: display_add_element(16, ended_text, 6, 0); break;
                 case MUSIC_PAUSE:
@@ -194,7 +228,7 @@ void lcd_tick() {
     }
     
     lcd_scroll_phase_counter++;
-    if (lcd_scroll_phase_counter >= 20) {
+    if (lcd_scroll_phase_counter >> 4) {
         lcd_scroll_phase_counter = 0;
         lcd_scroll_phase++;
     }

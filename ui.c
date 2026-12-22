@@ -8,20 +8,41 @@
 #include "gameplay.h"
 
 unsigned char ui_status;
+unsigned char selected_id;
+bit entering_new_ui;
 
 void ui_tick() {
+    entering_new_ui = 0;
+    if (ui_status == UI_STARTUP) {
+        ui_status = UI_TITLE;
+        entering_new_ui = 1;
+    }
     if (key1_flag == 1) { // Key 1 pressed
         key1_flag = 0;
         switch (ui_status) {
-            case UI_MENU:
-                current_music = music_list[selected_music_id];
-                current_chart = chart_list[selected_music_id];
+            case UI_TITLE:
+                lcd_scroll_phase = 0;
+                lcd_scroll_phase_counter = 0;
+                ui_status = UI_MODE_SELECT;
+                entering_new_ui = 1;
+                break;
+            case UI_MODE_SELECT:
+                lcd_scroll_phase = 0;
+                lcd_scroll_phase_counter = 0;
+                ui_status = mode_entry[selected_id].mode_ui_id;
+                entering_new_ui = 1;
+                break;
+            case UI_GAME_MENU:
+                current_music = music_list[selected_id];
+                current_chart = chart_list[selected_id];
                 lcd_scroll_phase = 0;
                 lcd_scroll_phase_counter = 0;
                 music_status = MUSIC_START;
-                ui_status = UI_ENTER_PLAYING;
+                //ui_status = UI_ENTER_PLAYING;
+                ui_status = UI_GAME_PLAYING;
+                entering_new_ui = 1;
                 break;
-            case UI_PLAYING:
+            case UI_GAME_PLAYING:
                 switch (music_status) {
                     case MUSIC_PLAYING:
                         music_status = MUSIC_PAUSE;
@@ -38,13 +59,20 @@ void ui_tick() {
     if (key2_flag == 1) { // Key 2 pressed
         key2_flag = 0;
         switch (ui_status) {
-            case UI_MENU:
-                selected_music_id--;
+            case UI_MODE_SELECT:
+                selected_id--;
                 lcd_scroll_phase = 0;
                 lcd_scroll_phase_counter = 0;
-                if (selected_music_id == 255) selected_music_id = MAX_SONG_ID;
+                if (selected_id == 255) selected_id = MAX_MODE_ID;
                 break;
-            case UI_PLAYING:
+            case UI_GAME_MENU:
+            case UI_APPR_MENU:
+                selected_id--;
+                lcd_scroll_phase = 0;
+                lcd_scroll_phase_counter = 0;
+                if (selected_id == 255) selected_id = MAX_SONG_ID;
+                break;
+            case UI_GAME_PLAYING:
                 gameplay_key1_pressed = 1;
                 break;
         }
@@ -52,13 +80,20 @@ void ui_tick() {
     if (key3_flag == 1) { // Key 3 pressed
         key3_flag = 0;
         switch (ui_status) {
-            case UI_MENU:
-                selected_music_id++;
+            case UI_MODE_SELECT:
+                selected_id++;
                 lcd_scroll_phase = 0;
                 lcd_scroll_phase_counter = 0;
-                if (selected_music_id > MAX_SONG_ID) selected_music_id = 0;
+                if (selected_id > MAX_MODE_ID) selected_id = 0;
                 break;
-            case UI_PLAYING:
+            case UI_GAME_MENU:
+            case UI_APPR_MENU:
+                selected_id++;
+                lcd_scroll_phase = 0;
+                lcd_scroll_phase_counter = 0;
+                if (selected_id > MAX_SONG_ID) selected_id = 0;
+                break;
+            case UI_GAME_PLAYING:
                 gameplay_key2_pressed = 1;
                 break;
         }
@@ -66,13 +101,23 @@ void ui_tick() {
     if (key4_flag == 1) { // Key 4 pressed
         key4_flag = 0;
         switch (ui_status) {
-            case UI_MENU:
+            case UI_MODE_SELECT:
+                ui_status = UI_TITLE;
+                entering_new_ui = 1;
                 break;
-            case UI_PLAYING:
+            case UI_GAME_MENU:
+            case UI_APPR_MENU:
+                ui_status = UI_MODE_SELECT;
+                entering_new_ui = 1;
+                break;
+            case UI_GAME_PLAYING:
+            case UI_APPR_PLAYING:
                 lcd_scroll_phase = 0;
                 lcd_scroll_phase_counter = 0;
                 music_status = MUSIC_END;
-                ui_status = UI_ENTER_MENU;
+                //ui_status = UI_ENTER_MENU;
+                ui_status = UI_GAME_MENU;
+                entering_new_ui = 1;
                 set_bpm(BPM_180);
                 break;
         }
@@ -81,4 +126,5 @@ void ui_tick() {
 
 //void ui_init() {
 //    ui_status = UI_ENTER_MENU;
+//    entering_new_ui = 1;
 //}

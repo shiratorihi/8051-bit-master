@@ -44,12 +44,13 @@
 #define B5 35
 #define C6 36
 
-#define BPM_CHANGE_57 248
-#define BPM_CHANGE_90 249
-#define BPM_CHANGE_180 250
-#define BPM_CHANGE_321 251
-#define BPM_CHANGE_360 252
-#define BPM_CHANGE_720 253
+//#define BPM_CHANGE_57 248
+//#define BPM_CHANGE_90 249
+//#define BPM_CHANGE_180 250
+//#define BPM_CHANGE_321 251
+//#define BPM_CHANGE_360 252
+//#define BPM_CHANGE_720 253
+#define BPM_CHANGE 253
 #define NULL_SOUND 254
 #define END_SOUND 255
 
@@ -68,17 +69,16 @@
 #define MUSIC_START 5
 #define MUSIC_ENDING 6
 
-typedef struct {
-    unsigned char sound;
-    unsigned int timestamp;
-} music_data_t;
+typedef unsigned char music_data_t[][2];
 
-typedef music_data_t code *music_ptr_p;
+#define NOTE 0
+#define DTIME 1
+
+typedef unsigned char (code *music_ptr_p)[2];  // Necessary or it will use addr instead of data
 
 extern code music_ptr_p music_list[];
 extern music_ptr_p current_music;
 
-extern unsigned char selected_music_id;
 extern unsigned int music_progress;
 extern unsigned char music_status;
 
