@@ -50,6 +50,7 @@
 //#define BPM_CHANGE_321 251
 //#define BPM_CHANGE_360 252
 //#define BPM_CHANGE_720 253
+#define RESTART_SOUND 252
 #define BPM_CHANGE 253
 #define NULL_SOUND 254
 #define END_SOUND 255
@@ -68,6 +69,7 @@
 #define MUSIC_PLAYING 4
 #define MUSIC_START 5
 #define MUSIC_ENDING 6
+#define MUSIC_PREVIEW_START 7
 
 typedef unsigned char music_data_t[][2];
 
@@ -87,6 +89,10 @@ typedef struct {
     unsigned int music_bpm;
     unsigned char difficulty;
     unsigned int music_len;
+    unsigned int music_preview_startnote;
+    unsigned int music_preview_startpg;
+    unsigned char music_bpm_id;
+    unsigned int score_std;
 } music_entry_t;
 
 extern code music_entry_t music_entry[];

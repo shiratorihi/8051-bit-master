@@ -1,5 +1,6 @@
 #include "chart.h"
 #include "music.h"
+#include "ui.h"
 #include "max7219.h"
 
 unsigned char chart_buffer[8];
@@ -43,6 +44,10 @@ void chart_init() {
 
 void chart_tick() {
     selected_max7219 = 0;
+    if (ui_status != UI_GAME_PLAYING) {
+        if (entering_new_ui) max7219_clear();
+        return;
+    }
     switch (music_status) {
         case MUSIC_PLAYING:
             if (music_progress + 64 - JUDGELINE_OFFSET == next_chart_note_timestamp) {

@@ -10,6 +10,12 @@ code music_data_t angel_dream_intro = {
     {END_SOUND, 32}
 };
 
+code chart_data_t angel_dream_intro_chart = {
+    128, 16, 32, 8, 16, 16, 8,
+    32, 16, 32, 8, 8, 8, 16, 8,
+    END_CHART
+};
+
 code music_data_t angel_dream_climax = {
     {BPM_CHANGE, BPM_180},
     {C5, 0}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1},
@@ -92,17 +98,36 @@ code music_data_t angel_dream_climax_superfast = {
     {END_SOUND, 16}
 };
 
+code music_data_t title_bgm = {
+    {BPM_CHANGE, BPM_180},
+    {G4, 0}, {C5, 32}, {B4, 64}, {C5, 16}, {D5, 32}, {C5, 32}, {C5, 16}, // Hareno hino sora
+    {G4, 64}, {A4, 32}, {A4, 64}, {B4, 16}, {C5, 16}, {E5, 16}, {D5, 32}, {D5, 16}, // Kimochiwo utsushite
+    {RESTART_SOUND, 64}
+};
+
+code music_data_t mode_select_bgm = {
+    {BPM_CHANGE, BPM_180},
+    {A4, 0}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Meto mewo awasete
+    {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Yuukiwo wakeaou
+    {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {Gb4, 16}, {A4, 8}, // Kodouno rizumude
+    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 56}, // Rarara utaimashou
+    {RESTART_SOUND, 16}
+};
+
 code music_ptr_p music_list[] = {
     angel_dream_intro,
     angel_dream_climax,
     angel_dream_climax_superslow,
     angel_dream_climax_slow,
     angel_dream_climax_fast,
-    angel_dream_climax_superfast
+    angel_dream_climax_superfast,
+    
+    title_bgm,
+    mode_select_bgm
 };
 
 code chart_ptr_p chart_list[] = {
-    angel_dream_climax_chart,
+    angel_dream_intro_chart,
     angel_dream_climax_chart,
     angel_dream_climax_chart,
     angel_dream_climax_chart,
@@ -111,10 +136,10 @@ code chart_ptr_p chart_list[] = {
 };
 
 code music_entry_t music_entry[] = {
-    {"Angel Dream Intro", 180, 4, 384},
-    {"Angel Dream Climax", 180, 6, 1152},
-    {"Angel Dream Climax Superslow", 57, 3, 1152},
-    {"Angel Dream Climax Slow", 90, 5, 1152},
-    {"Angel Dream Climax Fast", 360, 8, 1152},
-    {"Angel Dream Climax Superfast", 999, 10, 1152}
+    {"Angel Dream Intro", 180, 4, 384, 9, 49, BPM_180, 667},
+    {"Angel Dream Climax", 180, 6, 1152, 9, 49, BPM_180, 157},
+    {"Angel Dream Climax Superslow", 57, 3, 1152, 9, 49, BPM_57, 157},
+    {"Angel Dream Climax Slow", 90, 5, 1152, 9, 49, BPM_90, 157},
+    {"Angel Dream Climax Fast", 360, 8, 1152, 9, 49, BPM_360, 157},
+    {"Angel Dream Climax Superfast", 999, 10, 1152, 9, 49, BPM_720, 157}
 };

@@ -28,19 +28,22 @@
 
 unsigned int next_play_note, next_play_note_timestamp;
 unsigned char current_light, light_countdown;
+unsigned char good_count, ok_count, bad_count, miss_count;
 int diff;
 
-unsigned int score, scorebuf, combo;
+unsigned int score, scorebuf, combo, max_combo;
+unsigned int current_score_std;
 
 bit gameplay_key1_pressed, gameplay_key2_pressed;
 bit press_sound_flag;
 bit not_pressed;
 bit chart_finished;
+bit score_update;
 
 void seg_show_num(unsigned int num, bit pos) {
     // pos = 1 for score, pos = 0 for combo
     unsigned char i, digit;
-    for (digit = 1 + pos * 4; digit < 3 + pos * 5; digit++) {
+    for (digit = 1 + pos * 3; digit < 4 + pos * 5; digit++) {
         i = num % 10;
         num /= 10;
         max7219_writereg(digit, i);
@@ -60,19 +63,27 @@ void evaluate_press() {
         if (diff <= GOOD_CRIT && diff >= -GOOD_CRIT) {
             current_light = GREEN;
             combo++;
+            good_count++;
+            score_update = 1;
             seg_show_num(combo, COMBO);
-            score += 10;
+            score += current_score_std;
         }
         else if (diff <= OK_CRIT && diff >= -OK_CRIT) {
             current_light = YELLOW;
             combo++;
+            ok_count++;
+            score_update = 1;
             seg_show_num(combo, COMBO);
-            score += 5;
+            score += (current_score_std >> 1);
         }
         else {
             current_light = RED;
+            if (max_combo < combo) max_combo = combo;
             combo = 0;
+            bad_count++;
+            score_update = 1;
             seg_show_num(combo, COMBO);
+            //score += 1;
         }
         light_countdown = LIGHT_DURATION;
         eliminate_note();
@@ -101,6 +112,9 @@ void gameplay_tick() {
         if (entering_new_ui == 1) {
             selected_max7219 = 1;
             max7219_clear();
+            RED_LED = OFF;
+            YELLOW_LED = OFF;
+            GREEN_LED = OFF;
         }
         return;
     }
@@ -114,26 +128,35 @@ void gameplay_tick() {
             score = 0;
             scorebuf = 0;
             combo = 0;
+            good_count = 0;
+            ok_count = 0;
+            bad_count = 0;
+            miss_count = 0;
             gameplay_key1_pressed = 0;
             gameplay_key2_pressed = 0;
             press_sound_flag = 0;
             light_countdown = 0;
             max7219_clear();
+            entering_new_ui = 1;
+            score_update = 1;
             break;
         case MUSIC_PAUSE:
             press_sound_flag = 0;
-            gameplay_key1_pressed = 0;
-            gameplay_key2_pressed = 0;
             break;
         case MUSIC_PLAYING:
-            if (chart_finished) {
-                break;
-            }
-            
             if (scorebuf != score) {
-                scorebuf++;
-                if (scorebuf != score) scorebuf++; // Inc by 2 if still not catched up
+                if (score - scorebuf >= 100) {
+                    scorebuf += 50;
+                }
+                if (score - scorebuf >= 10) {
+                    scorebuf += 5;
+                }
+                else scorebuf++;
                 seg_show_num(scorebuf, SCORE);
+            }
+            if (chart_finished) {
+                if (max_combo < combo) max_combo = combo;
+                break;
             }
             
             not_pressed = 1;
@@ -153,7 +176,10 @@ void gameplay_tick() {
                 diff = music_progress - next_play_note_timestamp;
                 if (diff > BAD_CRIT) {
                     current_light = RED;
+                    if (max_combo < combo) max_combo = combo;
                     combo = 0;
+                    miss_count++;
+                    score_update = 1;
                     seg_show_num(combo, COMBO);
                     light_countdown = LIGHT_DURATION;
                     next_play_note++;

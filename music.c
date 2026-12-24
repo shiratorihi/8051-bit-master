@@ -1,4 +1,5 @@
 #include "music.h"
+#include "ui.h"
 
 //#define _11_0592MHZ
 #define _12_MHZ
@@ -82,6 +83,10 @@ void music_tick() {
                     sound_stop();
                     //next_note_timestamp += current_music[next_note][DTIME];
                 }
+                else if (current_sound == RESTART_SOUND) {
+                    music_status = MUSIC_START;
+                    return;
+                }
                 else {
                     sound_buzz(current_sound);
                     //next_note_timestamp += current_music[next_note][DTIME];
@@ -119,6 +124,18 @@ void music_tick() {
             }
             next_note_timestamp = current_music[next_note][DTIME];
             current_sound = NULL_SOUND;
+            music_status = MUSIC_PLAYING;
+            break;
+        case MUSIC_PREVIEW_START:
+            sound_stop();
+            set_bpm(music_entry[selected_id].music_bpm_id);
+            next_note = music_entry[selected_id].music_preview_startnote;
+            music_progress = 0;
+            while (current_music[next_note][NOTE] == BPM_CHANGE) {
+                set_bpm(current_music[next_note][DTIME]);
+                next_note++;
+            }
+            next_note_timestamp = 16;
             music_status = MUSIC_PLAYING;
             break;
     }

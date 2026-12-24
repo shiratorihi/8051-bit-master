@@ -1,5 +1,6 @@
 #include "lcd.h"
 #include "music.h"
+#include "gameplay.h"
 #include "ui.h"
 
 #define LCD_IO P3
@@ -35,10 +36,18 @@ code unsigned char modesel_text[] = {'S', 'e', 'l', 'e', 'c', 't', ' ', 'M', 'o'
 
 code unsigned char numbering_text[] = {'#', '0', ' ', '|'};
 code unsigned char bpm_text[] = {'B', 'P', 'M'};
+code unsigned char ticks_text[] = {'T', 'i', 'c', 'k', 's'};
 code unsigned char ended_text[] = {'E', 'n', 'd', 'e', 'd', ' '};
 code unsigned char paused_text[] = {'P', 'a', 'u', 's', 'e', 'd'};
 code unsigned char playin_text[] = {'P', 'l', 'a' ,'y', 'i', 'n'};
 code unsigned char progressing_text[] = {'0', '0', '0', '0', '/', '0', '0', '0'};
+
+code unsigned char judge_table_text[] = {'G', 'o', 'o', 'd', ' ', 'O', 'K', ' ', 'B', 'a', 'd', ' ', 'M', 'i', 's', 's'};
+
+code unsigned char result_text[] = {'R', 'e', 's', 'u', 'l', 't', 's', ':'};
+code unsigned char summary_text[] = {'G', ' ', ' ', ' ', 'K', ' ', ' ', ' ', 'B', ' ', ' ', ' ', 'M', ' ', ' ', ' '};
+code unsigned char score_text[] = {'S', 'c', 'o', 'r', 'e', ':'};
+code unsigned char maxcombo_text[] = {'M', 'a', 'x', ' ', 'C', 'o', 'm', 'b', 'o', ':'};
 
 void lcd_wait_busy() {
     LCD_IO = 0xFF; // Prepare to read from io
@@ -182,25 +191,93 @@ void lcd_tick() {
             if (entering_new_ui) {
                 display_add_element(0, numbering_text, 4, 0);
                 display_add_element(31, bpm_text, 3, 1);
+                
+                lcd_write_command(0x81); // Set cursor pos
+                lcd_write_data('0');
+                uitos_add_element(2, selected_id + 1);
+                
+                //for (i = 16; i < 26; i++) lcd_buffer[i] = ' '; // Now 16-27
+                lcd_write_command(0xC0); // Set cursor pos
+                for (i = 0; i < 11; i++) {
+                    lcd_write_data(' ');
+                }
+                uctoast_add_element(16, music_entry[selected_id].difficulty);
+                
+                uitos_add_element(28, music_entry[selected_id].music_bpm);
             }
-            
-            lcd_write_command(0x81); // Set cursor pos
-            lcd_write_data('0');
-            uitos_add_element(2, selected_id + 1);
             
             str_scroll_add_element(4, music_entry[selected_id].music_name, 12, lcd_scroll_phase);
             
-            //for (i = 16; i < 26; i++) lcd_buffer[i] = ' '; // Now 16-27
-            lcd_write_command(0xC0); // Set cursor pos
-            for (i = 0; i < 11; i++) {
-                lcd_write_data(' ');
+            break;
+        case UI_APPR_MENU:
+            if (entering_new_ui) {
+                display_add_element(0, numbering_text, 4, 0);
+                display_add_element(31, bpm_text, 3, 1);
+                lcd_write_command(0x81); // Set cursor pos
+                lcd_write_data('0');
+                uitos_add_element(2, selected_id + 1);
+                lcd_write_command(0xC0); // Set cursor pos
+                for (i = 0; i < 11; i++) {
+                    lcd_write_data(' ');
+                }
+                uitos_add_element(19, music_entry[selected_id].music_len);
+                display_add_element(20, ticks_text, 5, 0);
+                uitos_add_element(28, music_entry[selected_id].music_bpm);
             }
-            uctoast_add_element(16, music_entry[selected_id].difficulty);
             
-            uitos_add_element(28, music_entry[selected_id].music_bpm);
+            str_scroll_add_element(4, music_entry[selected_id].music_name, 12, lcd_scroll_phase);
+            
             break;
         case UI_GAME_PLAYING:
             if (entering_new_ui) {
+                display_add_element(0, judge_table_text, 16, 0);
+                lcd_write_command(0xC0);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+            }
+            
+            if (score_update) {
+                score_update = 0;
+                uitos_add_element(18, good_count);
+                uitos_add_element(22, ok_count);
+                uitos_add_element(26, bad_count);
+                uitos_add_element(30, miss_count);
+            }
+            break;
+        case UI_GAME_RESULT:
+            if (entering_new_ui) {
+                set_bpm(BPM_57);
+            }
+            lcd_write_command(0x80);
+            for (i = 0; i < 16; i++){
+                lcd_write_data(' ');
+            }
+            lcd_write_command(0xC0);
+            for (i = 0; i < 16; i++){
+                lcd_write_data(' ');
+            }
+            if (lcd_scroll_phase % 2) {
+                display_add_element(0, result_text, 8, 0);
+                display_add_element(16, summary_text, 16, 0);
+                uitos_add_element(19, good_count);
+                uitos_add_element(23, ok_count);
+                uitos_add_element(27, bad_count);
+                uitos_add_element(31, miss_count);
+            } else {
+                display_add_element(0, score_text, 6, 0);
+                display_add_element(16, maxcombo_text, 10, 0);
+                uitos_add_element(15, score);
+                uitos_add_element(31, max_combo);
+            }
+            break;
+        case UI_APPR_PLAYING:
+            if (entering_new_ui) {
+                display_add_element(0, numbering_text, 4, 0);
+                lcd_write_command(0x81); // Set cursor pos
+                lcd_write_data('0');
+                uitos_add_element(2, selected_id + 1);
+                
                 display_add_element(23, progressing_text, 8, 0);
                 uitos_add_element(31, music_entry[selected_id].music_len);
                 display_add_element(16, playin_text, 6, 0);
@@ -209,7 +286,8 @@ void lcd_tick() {
                 lcd_write_data(' ');
             }
             
-            str_scroll_add_element(0, music_entry[selected_id].music_name, 16, lcd_scroll_phase);
+            str_scroll_add_element(4, music_entry[selected_id].music_name, 12, lcd_scroll_phase);
+            
             switch (music_status) {
                 case MUSIC_END: display_add_element(16, ended_text, 6, 0); break;
                 case MUSIC_PAUSE:
