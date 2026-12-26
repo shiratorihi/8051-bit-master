@@ -3,7 +3,7 @@
 
 #include <STC89C5xRC.H>
 
-#define MAX_MODE_ID 1
+#define MAX_MODE_ID 2
 
 extern unsigned char lcd_scroll_phase, lcd_scroll_phase_counter;
 

@@ -6,8 +6,8 @@ code music_data_t angel_dream_intro = {
     {BPM_CHANGE, BPM_180},
     {C5, 0}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1},
     {G4, 79}, {C5, 16}, {B4, 32}, {C5, 8}, {D5, 16}, {C5, 16}, {C5, 8}, // Hareno hino sora
-    {G4, 32}, {A4, 16}, {A4, 32}, {B4, 8}, {C5, 8}, {E5, 8}, {D5, 16}, {D5, 8}, // Kimochiwo utsushite
-    {END_SOUND, 32}
+    {G4, 32}, {A4, 16}, {A4, 32}, {B4, 8}, {C5, 8}, {E5, 8}, {D5, 16}, {D5, 8}, {NULL_SOUND, 32}, // Kimochiwo utsushite
+    {END_SOUND, 128}
 };
 
 code chart_data_t angel_dream_intro_chart = {
@@ -26,8 +26,8 @@ code music_data_t angel_dream_climax = {
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Meto mewo awasete
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Yuukiwo wakeaou
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {Gb4, 16}, {A4, 8}, // Kodouno rizumude
-    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 56}, // Rarara utaimashou
-    {END_SOUND, 16}
+    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 72}, // Rarara utaimashou
+    {END_SOUND, 128}
 };
 
 code chart_data_t angel_dream_climax_chart = {
@@ -52,8 +52,8 @@ code music_data_t angel_dream_climax_superslow = {
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Meto mewo awasete
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Yuukiwo wakeaou
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {Gb4, 16}, {A4, 8}, // Kodouno rizumude
-    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 56}, // Rarara utaimashou
-    {END_SOUND, 16}
+    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 72}, // Rarara utaimashou
+    {END_SOUND, 128}
 };
 
 code music_data_t angel_dream_climax_slow = {
@@ -66,8 +66,8 @@ code music_data_t angel_dream_climax_slow = {
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Meto mewo awasete
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Yuukiwo wakeaou
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {Gb4, 16}, {A4, 8}, // Kodouno rizumude
-    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 56}, // Rarara utaimashou
-    {END_SOUND, 16}
+    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 72}, // Rarara utaimashou
+    {END_SOUND, 128}
 };
 
 code music_data_t angel_dream_climax_fast = {
@@ -80,8 +80,8 @@ code music_data_t angel_dream_climax_fast = {
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Meto mewo awasete
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Yuukiwo wakeaou
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {Gb4, 16}, {A4, 8}, // Kodouno rizumude
-    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 56}, // Rarara utaimashou
-    {END_SOUND, 16}
+    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 72}, // Rarara utaimashou
+    {END_SOUND, 128}
 };
 
 code music_data_t angel_dream_climax_superfast = {
@@ -94,8 +94,8 @@ code music_data_t angel_dream_climax_superfast = {
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Meto mewo awasete
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {NULL_SOUND, 16}, // Yuukiwo wakeaou
     {A4, 16}, {A4, 16}, {Ab4, 16}, {A4, 16}, {B4, 8}, {A4, 16}, {Db5, 8}, {A4, 16}, {Gb4, 16}, {A4, 8}, // Kodouno rizumude
-    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 56}, // Rarara utaimashou
-    {END_SOUND, 16}
+    {B4, 8}, {A4, 16}, {Db5, 8}, {B4, 16}, {A4, 8}, {A4, 8}, {NULL_SOUND, 72}, // Rarara utaimashou
+    {END_SOUND, 128}
 };
 
 code music_data_t title_bgm = {
@@ -136,10 +136,10 @@ code chart_ptr_p chart_list[] = {
 };
 
 code music_entry_t music_entry[] = {
-    {"Angel Dream Intro", 180, 4, 384, 9, 49, BPM_180, 667},
-    {"Angel Dream Climax", 180, 6, 1152, 9, 49, BPM_180, 157},
-    {"Angel Dream Climax Superslow", 57, 3, 1152, 9, 49, BPM_57, 157},
-    {"Angel Dream Climax Slow", 90, 5, 1152, 9, 49, BPM_90, 157},
-    {"Angel Dream Climax Fast", 360, 8, 1152, 9, 49, BPM_360, 157},
-    {"Angel Dream Climax Superfast", 999, 10, 1152, 9, 49, BPM_720, 157}
+    {"Angel Dream Intro", 180, 4, 512, 9, 49, BPM_180, 667},
+    {"Angel Dream Climax", 180, 6, 1280, 9, 49, BPM_180, 157},
+    {"Angel Dream Climax Superslow", 57, 3, 1280, 9, 49, BPM_57, 157},
+    {"Angel Dream Climax Slow", 90, 5, 1280, 9, 49, BPM_90, 157},
+    {"Angel Dream Climax Fast", 360, 8, 1280, 9, 49, BPM_360, 157},
+    {"Angel Dream Climax Superfast", 999, 10, 1280, 9, 49, BPM_720, 157}
 };

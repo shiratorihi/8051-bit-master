@@ -17,6 +17,7 @@
 */
 
 unsigned char lcd_scroll_phase, lcd_scroll_phase_counter;
+bit result_last_page;
 
 code mode_entry_t mode_entry[] = {
     {"Rhythm Game Mode",
@@ -25,6 +26,10 @@ code mode_entry_t mode_entry[] = {
     {"Appreciate Mode",
     "Listen to different songs.",
     UI_APPR_MENU
+    },
+    {"CLEAR SAVED DATA",
+    "Reset all score and rating records.",
+    UI_CLEAR_CONFIRM
     }
 };
 
@@ -34,6 +39,10 @@ code unsigned char subtitle_text[] = {'P', 'r', 'e', 's', 's', ' ', 'S', 'T', 'A
 
 code unsigned char modesel_text[] = {'S', 'e', 'l', 'e', 'c', 't', ' ', 'M', 'o', 'd', 'e'};
 
+code unsigned char clear_warning_text1[] = "ARE YOU SURE?   ";
+code unsigned char clear_warning_text2[] = "START to proceed";
+code unsigned char clearing_text[] = "Clearing data...";
+
 code unsigned char numbering_text[] = {'#', '0', ' ', '|'};
 code unsigned char bpm_text[] = {'B', 'P', 'M'};
 code unsigned char ticks_text[] = {'T', 'i', 'c', 'k', 's'};
@@ -42,10 +51,26 @@ code unsigned char paused_text[] = {'P', 'a', 'u', 's', 'e', 'd'};
 code unsigned char playin_text[] = {'P', 'l', 'a' ,'y', 'i', 'n'};
 code unsigned char progressing_text[] = {'0', '0', '0', '0', '/', '0', '0', '0'};
 
+code unsigned char new_hiscore_text[] = "New Hi-score";
+code unsigned char hiscore_keeps_text[] = "Hi-score keeps";
+code unsigned char new_hirt_text[] = "New Hi-rating";
+code unsigned char hirt_keeps_text[] = "Hi-rating keeps";
+
+code unsigned char nc_s_text[] = "NC";
+code unsigned char clr_s_text[] = "CLR";
+code unsigned char fc_s_text[] = "FC";
+code unsigned char ap_s_text[] = "AP";
+
+code unsigned char saving_text[] = "Saving...";
+
 code unsigned char judge_table_text[] = {'G', 'o', 'o', 'd', ' ', 'O', 'K', ' ', 'B', 'a', 'd', ' ', 'M', 'i', 's', 's'};
 
-code unsigned char result_text[] = {'R', 'e', 's', 'u', 'l', 't', 's', ':'};
-code unsigned char summary_text[] = {'G', ' ', ' ', ' ', 'K', ' ', ' ', ' ', 'B', ' ', ' ', ' ', 'M', ' ', ' ', ' '};
+code unsigned char result_text[] = {'R', 'e', 's', 'u', 'l', 't', ':'};
+code unsigned char ap_text[] = {'A', 'L', 'L', ' ', 'G', 'O', 'O', 'D'};
+code unsigned char fc_text[] = {'F', 'U', 'L', 'L', 'C', 'O', 'M', 'B', 'O'};
+code unsigned char clr_text[] = {'C', 'L', 'E', 'A', 'R'};
+code unsigned char nc_text[] = {'N', 'O', 'T', ' ', 'C', 'L', 'E', 'A', 'R'};
+code unsigned char summary_text[] = {' ', ' ', ' ', 'G', ' ', ' ', ' ', 'K', ' ', ' ', ' ', 'B', ' ', ' ', ' ', 'M'};
 code unsigned char score_text[] = {'S', 'c', 'o', 'r', 'e', ':'};
 code unsigned char maxcombo_text[] = {'M', 'a', 'x', ' ', 'C', 'o', 'm', 'b', 'o', ':'};
 
@@ -187,6 +212,28 @@ void lcd_tick() {
             str_scroll_add_element(0, mode_entry[selected_id].mode_name, 16, lcd_scroll_phase);
             str_scroll_add_element(16, mode_entry[selected_id].mode_intro, 16, lcd_scroll_phase);
             break;
+        case UI_CLEAR_CONFIRM:
+            if (entering_new_ui) {
+                display_add_element(0, clear_warning_text1, 16, 0);
+                display_add_element(16, ver_text, 5, 0);
+            }
+            if (lcd_scroll_phase & 2) {
+                lcd_write_command(0xC0); // Set cursor pos
+                for (i = 0; i < 16; i++) {
+                    lcd_write_data(' ');
+                }
+            } else {
+                display_add_element(16, clear_warning_text2, 16, 0);
+            }
+            break;
+        case UI_CLEAR_PERFORMING:
+            if (entering_new_ui) {
+                display_add_element(0, clearing_text, 16, 0);
+                for (i = 0; i < 16; i++) {
+                    lcd_write_data(' ');
+                }
+            }
+            break;
         case UI_GAME_MENU:
             if (entering_new_ui) {
                 display_add_element(0, numbering_text, 4, 0);
@@ -245,30 +292,160 @@ void lcd_tick() {
                 uitos_add_element(30, miss_count);
             }
             break;
-        case UI_GAME_RESULT:
+        case UI_GAME_NEW_HI:
+            if (entering_new_ui || ((lcd_scroll_phase >> 3) & 1) != result_last_page) {
+                result_last_page = (lcd_scroll_phase >> 3) & 1;
+
+                lcd_write_command(0x80);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+                lcd_write_command(0xC0);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+
+                if (result_last_page) {
+                    if (score > saved_hi_score) {
+                        display_add_element(0, new_hiscore_text, 12, 0);
+                        uitos_add_element(20, saved_hi_score);
+                        lcd_write_command(0xC7);
+                        lcd_write_data(0x7E); // Right arrow
+                        lcd_write_data(0x7E);
+                        uitos_add_element(31, score);
+                    } else {
+                        display_add_element(0, hiscore_keeps_text, 14, 0);
+                        uitos_add_element(20, score);
+                        //lcd_write_command(0xC7);
+                        //lcd_write_data('<');
+                        //lcd_write_data('=');
+                        uitos_add_element(31, saved_hi_score);
+                    }
+                } else {
+                    if (rating > saved_hi_rating) {
+                        display_add_element(0, new_hirt_text, 13, 0);
+                        switch (saved_hi_rating) {
+                            case 0:
+                                display_add_element(16, nc_s_text, 2, 0);
+                                break;
+                            case 1:
+                                display_add_element(16, clr_s_text, 3, 0);
+                                break;
+                            case 2:
+                                display_add_element(16, fc_s_text, 2, 0);
+                                break;
+                            case 3:
+                                display_add_element(16, ap_s_text, 2, 0);
+                                break;
+                        }
+                        lcd_write_command(0xC7);
+                        lcd_write_data(0x7E); // Right arrow
+                        lcd_write_data(0x7E);
+                        switch (rating) {
+                            case 0:
+                                display_add_element(31, nc_s_text, 2, 1);
+                                break;
+                            case 1:
+                                display_add_element(31, clr_s_text, 3, 1);
+                                break;
+                            case 2:
+                                display_add_element(31, fc_s_text, 2, 1);
+                                break;
+                            case 3:
+                                display_add_element(31, ap_s_text, 2, 1);
+                                break;
+                        }
+                    } else {
+                        display_add_element(0, hirt_keeps_text, 15, 0);
+                        switch (rating) {
+                            case 0:
+                                display_add_element(16, nc_s_text, 2, 0);
+                                break;
+                            case 1:
+                                display_add_element(16, clr_s_text, 3, 0);
+                                break;
+                            case 2:
+                                display_add_element(16, fc_s_text, 2, 0);
+                                break;
+                            case 3:
+                                display_add_element(16, ap_s_text, 2, 0);
+                                break;
+                        }
+                        //lcd_write_command(0xC7);
+                        //lcd_write_data('<');
+                        //lcd_write_data('=');
+                        switch (saved_hi_rating) {
+                            case 0:
+                                display_add_element(31, nc_s_text, 2, 1);
+                                break;
+                            case 1:
+                                display_add_element(31, clr_s_text, 3, 1);
+                                break;
+                            case 2:
+                                display_add_element(31, fc_s_text, 2, 1);
+                                break;
+                            case 3:
+                                display_add_element(31, ap_s_text, 2, 1);
+                                break;
+                        }
+                    }
+                }
+            }
+            break;
+        case UI_GAME_SAVING:
             if (entering_new_ui) {
-                set_bpm(BPM_57);
+                lcd_write_command(0x80);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+                lcd_write_command(0xC0);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+                
+                display_add_element(0, saving_text, 9, 0);
             }
-            lcd_write_command(0x80);
-            for (i = 0; i < 16; i++){
-                lcd_write_data(' ');
-            }
-            lcd_write_command(0xC0);
-            for (i = 0; i < 16; i++){
-                lcd_write_data(' ');
-            }
-            if (lcd_scroll_phase % 2) {
-                display_add_element(0, result_text, 8, 0);
-                display_add_element(16, summary_text, 16, 0);
-                uitos_add_element(19, good_count);
-                uitos_add_element(23, ok_count);
-                uitos_add_element(27, bad_count);
-                uitos_add_element(31, miss_count);
-            } else {
-                display_add_element(0, score_text, 6, 0);
-                display_add_element(16, maxcombo_text, 10, 0);
-                uitos_add_element(15, score);
-                uitos_add_element(31, max_combo);
+            break;
+        case UI_GAME_RESULT:
+            if (entering_new_ui || ((lcd_scroll_phase >> 3) & 1) != result_last_page) {
+                result_last_page = (lcd_scroll_phase >> 3) & 1;
+
+                lcd_write_command(0x80);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+                lcd_write_command(0xC0);
+                for (i = 0; i < 16; i++){
+                    lcd_write_data(' ');
+                }
+
+                if (result_last_page) {
+                    display_add_element(0, result_text, 7, 0);
+                    switch (rating) {
+                        case 0:
+                            display_add_element(15, nc_text, 9, 1);
+                            break;
+                        case 1:
+                            display_add_element(15, clr_text, 5, 1);
+                            break;
+                        case 2:
+                            display_add_element(15, fc_text, 9, 1);
+                            break;
+                        case 3:
+                            display_add_element(15, ap_text, 8, 1);
+                            break;
+                    }
+                    display_add_element(16, summary_text, 16, 0);
+                    uitos_add_element(18, good_count);
+                    uitos_add_element(22, ok_count);
+                    uitos_add_element(26, bad_count);
+                    uitos_add_element(30, miss_count);
+                } else {
+                    display_add_element(0, score_text, 6, 0);
+                    display_add_element(16, maxcombo_text, 10, 0);
+                    uitos_add_element(15, score);
+                    uitos_add_element(31, max_combo);
+                }
             }
             break;
         case UI_APPR_PLAYING:

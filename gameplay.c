@@ -29,6 +29,7 @@
 unsigned int next_play_note, next_play_note_timestamp;
 unsigned char current_light, light_countdown;
 unsigned char good_count, ok_count, bad_count, miss_count;
+unsigned char rating;
 int diff;
 
 unsigned int score, scorebuf, combo, max_combo;
@@ -43,11 +44,33 @@ bit score_update;
 void seg_show_num(unsigned int num, bit pos) {
     // pos = 1 for score, pos = 0 for combo
     unsigned char i, digit;
-    for (digit = 1 + pos * 3; digit < 4 + pos * 5; digit++) {
+    for (digit = 6 - pos * 5; digit < 9 - pos * 3; digit++) {
         i = num % 10;
         num /= 10;
         max7219_writereg(digit, i);
     }
+}
+
+void seg_show_rt(unsigned char rating) {
+    switch (rating) {
+        case 0:
+            max7219_writereg(8, 0x76);
+            max7219_writereg(7, 0x4E);
+            break;
+        case 1:
+            max7219_writereg(8, 0x4E);
+            max7219_writereg(7, 0x0E);
+            break;
+        case 2:
+            max7219_writereg(8, 0x47);
+            max7219_writereg(7, 0x4E);
+            break;
+        case 3:
+            max7219_writereg(8, 0x77);
+            max7219_writereg(7, 0x5E);
+            break;
+    }
+    max7219_writereg(6, 0x01);
 }
 
 void eliminate_note() {
@@ -110,89 +133,114 @@ void gameplay_init() {
 void gameplay_tick() {
     if (ui_status != UI_GAME_PLAYING) {
         if (entering_new_ui == 1) {
-            selected_max7219 = 1;
-            max7219_clear();
             RED_LED = OFF;
             YELLOW_LED = OFF;
             GREEN_LED = OFF;
         }
-        return;
     }
-    
     selected_max7219 = 1;
-    switch (music_status) {
-        case MUSIC_START:
-            next_play_note = 0;
-            next_play_note_timestamp = current_chart[0];
-            chart_finished = 0;
-            score = 0;
-            scorebuf = 0;
-            combo = 0;
-            good_count = 0;
-            ok_count = 0;
-            bad_count = 0;
-            miss_count = 0;
-            gameplay_key1_pressed = 0;
-            gameplay_key2_pressed = 0;
-            press_sound_flag = 0;
-            light_countdown = 0;
-            max7219_clear();
-            entering_new_ui = 1;
-            score_update = 1;
-            break;
-        case MUSIC_PAUSE:
-            press_sound_flag = 0;
-            break;
-        case MUSIC_PLAYING:
-            if (scorebuf != score) {
-                if (score - scorebuf >= 100) {
-                    scorebuf += 50;
-                }
-                if (score - scorebuf >= 10) {
-                    scorebuf += 5;
-                }
-                else scorebuf++;
-                seg_show_num(scorebuf, SCORE);
+    switch (ui_status) {
+        case UI_MODE_SELECT:
+            if (entering_new_ui) {
+                max7219_writereg(0x09, 0x00);
+                max7219_clear();
             }
-            if (chart_finished) {
-                if (max_combo < combo) max_combo = combo;
-                break;
+            break;
+        case UI_GAME_MENU:
+            if (entering_new_ui) {
+                max7219_writereg(0x09, 0x1F); // Decode 5 digits from right
+                seg_show_rt(saved_hi_rating);
+                seg_show_num(saved_hi_score, 1);
             }
+            break;
+        case UI_GAME_PLAYING:
+        case UI_GAME_RESULT:
+        case UI_GAME_NEW_HI:
+        case UI_GAME_SAVING:
+            if (entering_new_ui) max7219_writereg(0x09, 0xFF); // Decode all 8 digits
             
-            not_pressed = 1;
-            if (gameplay_key1_pressed) {
-                gameplay_key1_pressed = 0;
-                evaluate_press();
-                press_sound_flag = 1;
-                not_pressed = 0;
-            }
-            if (gameplay_key2_pressed) {
-                gameplay_key2_pressed = 0;
-                evaluate_press();
-                press_sound_flag = 1;
-                not_pressed = 0;
-            }
-            if (not_pressed) {
-                diff = music_progress - next_play_note_timestamp;
-                if (diff > BAD_CRIT) {
-                    current_light = RED;
-                    if (max_combo < combo) max_combo = combo;
+            switch (music_status) {
+                case MUSIC_START:
+                    next_play_note = 0;
+                    next_play_note_timestamp = current_chart[0];
+                    chart_finished = 0;
+                    score = 0;
+                    scorebuf = 0;
                     combo = 0;
-                    miss_count++;
+                    max_combo = 0;
+                    good_count = 0;
+                    ok_count = 0;
+                    bad_count = 0;
+                    miss_count = 0;
+                    gameplay_key1_pressed = 0;
+                    gameplay_key2_pressed = 0;
+                    press_sound_flag = 0;
+                    light_countdown = 0;
+                    max7219_clear();
+                    entering_new_ui = 1;
                     score_update = 1;
-                    seg_show_num(combo, COMBO);
-                    light_countdown = LIGHT_DURATION;
-                    next_play_note++;
-                    if (current_chart[next_play_note] != END_CHART) {
-                        next_play_note_timestamp += current_chart[next_play_note];
+                    break;
+                case MUSIC_PAUSE:
+                    press_sound_flag = 0;
+                    break;
+                case MUSIC_PLAYING:
+                    if (scorebuf != score) {
+                        if (score - scorebuf >= 100) {
+                            scorebuf += 50;
+                        }
+                        if (score - scorebuf >= 10) {
+                            scorebuf += 5;
+                        }
+                        else scorebuf++;
+                        seg_show_num(scorebuf, SCORE);
                     }
-                    else chart_finished = 1;
-                }
-            }
+                    if (chart_finished) {
+                        if (max_combo < combo) max_combo = combo;
+                        break;
+                    }
+                    
+                    not_pressed = 1;
+                    if (gameplay_key1_pressed) {
+                        gameplay_key1_pressed = 0;
+                        evaluate_press();
+                        press_sound_flag = 1;
+                        not_pressed = 0;
+                    }
+                    if (gameplay_key2_pressed) {
+                        gameplay_key2_pressed = 0;
+                        evaluate_press();
+                        press_sound_flag = 1;
+                        not_pressed = 0;
+                    }
+                    if (not_pressed) {
+                        diff = music_progress - next_play_note_timestamp;
+                        if (diff > BAD_CRIT) {
+                            current_light = RED;
+                            if (max_combo < combo) max_combo = combo;
+                            combo = 0;
+                            miss_count++;
+                            score_update = 1;
+                            seg_show_num(combo, COMBO);
+                            light_countdown = LIGHT_DURATION;
+                            next_play_note++;
+                            if (current_chart[next_play_note] != END_CHART) {
+                                next_play_note_timestamp += current_chart[next_play_note];
+                            }
+                            else chart_finished = 1;
+                        }
+                    }
+                    break;
+                case MUSIC_END:
+                    press_sound_flag = 0;
+                    if (score >= 6000) {
+                        if (miss_count == 0 && bad_count == 0) {
+                            if (ok_count == 0) rating = 3;
+                            else rating = 2;
+                        } else rating = 1;
+                    } else rating = 0;
+                    break;
             break;
-        case MUSIC_END:
-            press_sound_flag = 0;
-            break;
+        }
     }
     
     if (light_countdown == 0) {

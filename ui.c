@@ -6,9 +6,17 @@
 #include "chart.h"
 #include "data.h"
 #include "gameplay.h"
+#include "at24c08.h"
+
+#define MAGICNUM 0x51
 
 unsigned char ui_status;
 unsigned char selected_id, selected_mode_id, selected_music_id;
+unsigned int saved_hi_score;
+unsigned char saved_hi_rating;
+
+unsigned char i2cbuf[4];
+//bit saved;
 bit entering_new_ui;
 
 void ui_tick() {
@@ -20,8 +28,49 @@ void ui_tick() {
         entering_new_ui = 1;
     }
     if (ui_status == UI_GAME_PLAYING && music_status == MUSIC_ENDING) {
-        ui_status = UI_GAME_RESULT;
+        if (score > saved_hi_score || rating > saved_hi_rating) {
+            ui_status = UI_GAME_NEW_HI;
+        } else ui_status = UI_GAME_RESULT;
+        lcd_scroll_phase = 0;
+        lcd_scroll_phase_counter = 0;
         entering_new_ui = 1;
+    }
+    if (ui_status == UI_GAME_SAVING) {
+        if (lcd_scroll_phase >> 1) {
+            i2cbuf[0] = MAGICNUM;
+            at24c08_write(selected_id * 4, i2cbuf, 1);
+            if (score > saved_hi_score) {
+                i2cbuf[0] = score >> 8;
+                i2cbuf[1] = (unsigned char)score;
+                at24c08_write(selected_id * 4 + 1, i2cbuf, 2);
+            }
+            if (rating > saved_hi_rating) {
+                i2cbuf[0] = rating;
+                at24c08_write(selected_id * 4 + 3, i2cbuf, 1);
+            }
+            //i2cbuf[1] = score >> 8;
+            //i2cbuf[2] = (unsigned char)score;
+            //i2cbuf[3] = rating;
+            ui_status = UI_GAME_RESULT;
+            lcd_scroll_phase = 0;
+            lcd_scroll_phase_counter = 0;
+            entering_new_ui = 1;
+        }
+    }
+    if (ui_status == UI_CLEAR_PERFORMING) {
+        if (lcd_scroll_phase >> 1) {
+            unsigned char i;
+            i2cbuf[0] = 0x00;
+            for (i = 0; i <= MAX_SONG_ID; i++) {
+                at24c08_write(i * 4, i2cbuf, 1);
+            }
+            ui_status = UI_STARTUP;
+            selected_id = 0;
+            selected_music_id = 0;
+            lcd_scroll_phase = 0;
+            lcd_scroll_phase_counter = 0;
+            entering_new_ui = 1;
+        }
     }
     if (key1_flag == 1) { // Key 1 pressed
         key1_flag = 0;
@@ -38,10 +87,20 @@ void ui_tick() {
                 lcd_scroll_phase = 0;
                 lcd_scroll_phase_counter = 0;
                 ui_status = mode_entry[selected_id].mode_ui_id;
+                entering_new_ui = 1;
                 selected_mode_id = selected_id;
                 selected_id = selected_music_id;
+                if (ui_status == UI_CLEAR_CONFIRM) {
+                    music_status = MUSIC_END;
+                    break;
+                }
                 current_music = music_list[0];
                 music_status = MUSIC_PREVIEW_START;
+                break;
+            case UI_CLEAR_CONFIRM:
+                ui_status = UI_CLEAR_PERFORMING;
+                lcd_scroll_phase = 0;
+                lcd_scroll_phase_counter = 0;
                 entering_new_ui = 1;
                 break;
             case UI_GAME_MENU:
@@ -72,6 +131,14 @@ void ui_tick() {
                         music_status = MUSIC_START;
                         break;
                 }
+                break;
+            case UI_GAME_NEW_HI:
+                ui_status = UI_GAME_SAVING;
+                lcd_scroll_phase = 0;
+                lcd_scroll_phase_counter = 0;
+                entering_new_ui = 1;
+                break;
+            case UI_GAME_SAVING:
                 break;
             case UI_GAME_RESULT:
                 ui_status = UI_GAME_PLAYING;
@@ -161,6 +228,7 @@ void ui_tick() {
                 music_status = MUSIC_START;
                 entering_new_ui = 1;
                 break;
+            case UI_CLEAR_CONFIRM:
             case UI_GAME_MENU:
             case UI_APPR_MENU:
                 ui_status = UI_MODE_SELECT;
@@ -187,6 +255,20 @@ void ui_tick() {
                 music_status = MUSIC_PREVIEW_START;
                 entering_new_ui = 1;
                 break;
+        }
+    }
+    if (ui_status == UI_GAME_MENU) {
+        if (entering_new_ui) {
+            at24c08_read(selected_id * 4, i2cbuf, 4);
+            if (i2cbuf[0] != MAGICNUM) {
+                saved_hi_score = 0;
+                saved_hi_rating = 0;
+            } else {
+                saved_hi_score = i2cbuf[1];
+                saved_hi_score <<= 8;
+                saved_hi_score += i2cbuf[2];
+                saved_hi_rating = i2cbuf[3];
+            }
         }
     }
 }

@@ -471,6 +471,16 @@
               <FileType>5</FileType>
               <FilePath>.\max7219.h</FilePath>
             </File>
+            <File>
+              <FileName>at24c08.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\at24c08.h</FilePath>
+            </File>
+            <File>
+              <FileName>at24c08.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\at24c08.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

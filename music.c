@@ -101,6 +101,7 @@ void music_tick() {
             break;
         case MUSIC_END:
             sound_stop();
+            set_bpm(BPM_180);
             music_status = MUSIC_ENDING;
             break;
         case MUSIC_ENDING:
