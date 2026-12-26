@@ -2,6 +2,8 @@
 #include "music.h"
 #include "ui.h"
 #include "max7219.h"
+#include "w25qxx.h"
+#include "data.h"
 
 unsigned char chart_buffer[8];
 unsigned int next_chart_note;
@@ -53,7 +55,10 @@ void chart_tick() {
             if (music_progress + 64 - JUDGELINE_OFFSET == next_chart_note_timestamp) {
                 chart_shift_left(1);
                 next_chart_note++;
-                next_chart_note_timestamp += current_chart[next_chart_note];
+                
+                w25qxx_read(current_chart + next_chart_note, serbuf, 1);
+                //next_chart_note_timestamp += current_chart[next_chart_note];
+                next_chart_note_timestamp += serbuf[0];
             }
             else {
                 chart_shift_left(0);
@@ -62,7 +67,10 @@ void chart_tick() {
             break;
         case MUSIC_START:
             next_chart_note = 0;
-            next_chart_note_timestamp = current_chart[next_chart_note];
+            
+            w25qxx_read(current_chart + next_chart_note, serbuf, 1);
+            //next_chart_note_timestamp = current_chart[next_chart_note];
+            next_chart_note_timestamp = serbuf[0];
             //max7219_clear();
             buffer_clear();
             break;

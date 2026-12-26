@@ -2,6 +2,75 @@
 #include "music.h"
 #include "chart.h"
 
+// total size: 401 bytes
+#define ANGEL_DREAM_CLIMAX_OFFSET 0x000000
+#define ANGEL_DREAM_CLIMAX_SIZE   160
+#define ANGEL_DREAM_CLIMAX_CHART_OFFSET 0x0000A0
+#define ANGEL_DREAM_CLIMAX_CHART_SIZE   65
+#define ANGEL_DREAM_INTRO_OFFSET 0x0000E1
+#define ANGEL_DREAM_INTRO_SIZE   52
+#define ANGEL_DREAM_INTRO_CHART_OFFSET 0x000115
+#define ANGEL_DREAM_INTRO_CHART_SIZE   16
+#define MODE_SELECT_BGM_OFFSET 0x000125
+#define MODE_SELECT_BGM_SIZE   74
+#define TITLE_BGM_OFFSET 0x00016F
+#define TITLE_BGM_SIZE   34
+
+unsigned char serbuf[4];
+
+code music_entry_t music_entry[] = {
+    {"Angel Dream Intro", 180, 4, 512, 9, 49, BPM_180, 667},
+    {"Angel Dream Climax", 180, 6, 1280, 9, 49, BPM_180, 157},
+    {"Angel Dream Climax Superslow", 57, 3, 1280, 9, 49, BPM_57, 157},
+    {"Angel Dream Climax Slow", 90, 5, 1280, 9, 49, BPM_90, 157},
+    {"Angel Dream Climax Fast", 360, 8, 1280, 9, 49, BPM_360, 157},
+    {"Angel Dream Climax Superfast", 999, 10, 1280, 9, 49, BPM_720, 157}
+};
+
+code music_ptr_p music_list[] = {
+    ANGEL_DREAM_INTRO_OFFSET,
+    ANGEL_DREAM_CLIMAX_OFFSET,
+    ANGEL_DREAM_CLIMAX_OFFSET,
+    ANGEL_DREAM_CLIMAX_OFFSET,
+    ANGEL_DREAM_CLIMAX_OFFSET,
+    ANGEL_DREAM_CLIMAX_OFFSET,
+    
+    TITLE_BGM_OFFSET,
+    MODE_SELECT_BGM_OFFSET
+};
+
+code chart_ptr_p chart_list[] = {
+    ANGEL_DREAM_INTRO_CHART_OFFSET,
+    ANGEL_DREAM_CLIMAX_CHART_OFFSET,
+    ANGEL_DREAM_CLIMAX_CHART_OFFSET,
+    ANGEL_DREAM_CLIMAX_CHART_OFFSET,
+    ANGEL_DREAM_CLIMAX_CHART_OFFSET,
+    ANGEL_DREAM_CLIMAX_CHART_OFFSET
+};
+
+//code music_ptr_p music_list[] = {
+//    angel_dream_intro,
+//    angel_dream_climax,
+//    angel_dream_climax_superslow,
+//    angel_dream_climax_slow,
+//    angel_dream_climax_fast,
+//    angel_dream_climax_superfast,
+//    
+//    title_bgm,
+//    mode_select_bgm
+//};
+
+//code chart_ptr_p chart_list[] = {
+//    angel_dream_intro_chart,
+//    angel_dream_climax_chart,
+//    angel_dream_climax_chart,
+//    angel_dream_climax_chart,
+//    angel_dream_climax_chart,
+//    angel_dream_climax_chart
+//};
+
+/*
+
 code music_data_t angel_dream_intro = {
     {BPM_CHANGE, BPM_180},
     {C5, 0}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1}, {C5, 15}, {NULL_SOUND, 1},
@@ -114,32 +183,4 @@ code music_data_t mode_select_bgm = {
     {RESTART_SOUND, 16}
 };
 
-code music_ptr_p music_list[] = {
-    angel_dream_intro,
-    angel_dream_climax,
-    angel_dream_climax_superslow,
-    angel_dream_climax_slow,
-    angel_dream_climax_fast,
-    angel_dream_climax_superfast,
-    
-    title_bgm,
-    mode_select_bgm
-};
-
-code chart_ptr_p chart_list[] = {
-    angel_dream_intro_chart,
-    angel_dream_climax_chart,
-    angel_dream_climax_chart,
-    angel_dream_climax_chart,
-    angel_dream_climax_chart,
-    angel_dream_climax_chart
-};
-
-code music_entry_t music_entry[] = {
-    {"Angel Dream Intro", 180, 4, 512, 9, 49, BPM_180, 667},
-    {"Angel Dream Climax", 180, 6, 1280, 9, 49, BPM_180, 157},
-    {"Angel Dream Climax Superslow", 57, 3, 1280, 9, 49, BPM_57, 157},
-    {"Angel Dream Climax Slow", 90, 5, 1280, 9, 49, BPM_90, 157},
-    {"Angel Dream Climax Fast", 360, 8, 1280, 9, 49, BPM_360, 157},
-    {"Angel Dream Climax Superfast", 999, 10, 1280, 9, 49, BPM_720, 157}
-};
+*/

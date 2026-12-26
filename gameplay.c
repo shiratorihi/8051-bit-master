@@ -4,6 +4,8 @@
 #include "ui.h"
 #include "buzzer2.h"
 #include "max7219.h"
+#include "w25qxx.h"
+#include "data.h"
 
 #define RED_LED P25
 #define YELLOW_LED P26
@@ -111,9 +113,14 @@ void evaluate_press() {
         light_countdown = LIGHT_DURATION;
         eliminate_note();
         next_play_note++;
+        w25qxx_read(current_chart + next_play_note, serbuf, 1);
         
-        if (current_chart[next_play_note] != END_CHART) {
-            next_play_note_timestamp += current_chart[next_play_note];
+//        if (current_chart[next_play_note] != END_CHART) {
+//            next_play_note_timestamp += current_chart[next_play_note];
+//        }
+        
+        if (serbuf[0] != END_CHART) {
+            next_play_note_timestamp += serbuf[0];
         }
         else chart_finished = 1;
     }
@@ -162,7 +169,10 @@ void gameplay_tick() {
             switch (music_status) {
                 case MUSIC_START:
                     next_play_note = 0;
-                    next_play_note_timestamp = current_chart[0];
+                
+                    w25qxx_read(current_chart + next_play_note, serbuf, 1);
+                    //next_play_note_timestamp = current_chart[0];
+                    next_play_note_timestamp = serbuf[0];
                     chart_finished = 0;
                     score = 0;
                     scorebuf = 0;
@@ -223,8 +233,14 @@ void gameplay_tick() {
                             seg_show_num(combo, COMBO);
                             light_countdown = LIGHT_DURATION;
                             next_play_note++;
-                            if (current_chart[next_play_note] != END_CHART) {
-                                next_play_note_timestamp += current_chart[next_play_note];
+                            w25qxx_read(current_chart + next_play_note, serbuf, 1);
+                            
+//                            if (current_chart[next_play_note] != END_CHART) {
+//                                next_play_note_timestamp += current_chart[next_play_note];
+//                            }
+                            
+                            if (serbuf[0] != END_CHART) {
+                                next_play_note_timestamp += serbuf[0];
                             }
                             else chart_finished = 1;
                         }

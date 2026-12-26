@@ -44,12 +44,6 @@
 #define B5 35
 #define C6 36
 
-//#define BPM_CHANGE_57 248
-//#define BPM_CHANGE_90 249
-//#define BPM_CHANGE_180 250
-//#define BPM_CHANGE_321 251
-//#define BPM_CHANGE_360 252
-//#define BPM_CHANGE_720 253
 #define RESTART_SOUND 252
 #define BPM_CHANGE 253
 #define NULL_SOUND 254
@@ -71,12 +65,13 @@
 #define MUSIC_ENDING 6
 #define MUSIC_PREVIEW_START 7
 
-typedef unsigned char music_data_t[][2];
+//typedef unsigned char music_data_t[][2];
 
 #define NOTE 0
 #define DTIME 1
 
-typedef unsigned char (code *music_ptr_p)[2];  // Necessary or it will use addr instead of data
+//typedef unsigned char (code *music_ptr_p)[2];  // Necessary or it will use addr instead of data
+typedef unsigned long music_ptr_p;
 
 extern code music_ptr_p music_list[];
 extern music_ptr_p current_music;

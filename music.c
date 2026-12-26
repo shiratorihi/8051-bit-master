@@ -1,5 +1,7 @@
 #include "music.h"
 #include "ui.h"
+//#include "data.h"
+#include "w25qxx.h"
 
 //#define _11_0592MHZ
 #define _12_MHZ
@@ -52,18 +54,20 @@ unsigned int next_note, next_note_timestamp;
 
 unsigned char music_status;
 
+unsigned char music_buf[2];
+
 void set_bpm(unsigned char bpm_index) {
     t1_reload_value = bpm_table[bpm_index];
 }
 
-static void sound_buzz(unsigned char sound_index) {
+void sound_buzz(unsigned char sound_index) {
     t0_reload_value = sound_table[sound_index];
     TH0 = t0_reload_value >> 8;
     TL0 = t0_reload_value; // Intended for articulation between same sounds
     TR0 = 1;
 }
 
-static void sound_stop() {
+void sound_stop() {
     TR0 = 0;
     BUZZER = 0; // Eliminates DC bias
 }
@@ -72,8 +76,12 @@ void music_tick() {
     switch (music_status) {
         case MUSIC_PLAYING:
             while (music_progress == next_note_timestamp) {
-                current_sound = current_music[next_note][NOTE];
+                //w25qxx_read(current_music + next_note * 2, music_buf, 2);
+                
+                //current_sound = current_music[next_note][NOTE];
+                current_sound = music_buf[NOTE];
                 next_note++;
+                w25qxx_read(current_music + next_note * 2, music_buf, 2);
                 if (current_sound == END_SOUND) {
                     sound_stop();
                     music_status = MUSIC_END;
@@ -91,11 +99,13 @@ void music_tick() {
                     sound_buzz(current_sound);
                     //next_note_timestamp += current_music[next_note][DTIME];
                 }
-                while (current_music[next_note][NOTE] == BPM_CHANGE) {
-                    set_bpm(current_music[next_note][DTIME]);
+                //while (current_music[next_note][NOTE] == BPM_CHANGE) {
+                while (music_buf[NOTE] == BPM_CHANGE) {
+                    set_bpm(music_buf[DTIME]);
                     next_note++;
+                    w25qxx_read(current_music + next_note * 2, music_buf, 2);
                 }
-                next_note_timestamp += current_music[next_note][DTIME];
+                next_note_timestamp += music_buf[DTIME];
             }
             music_progress++;
             break;
@@ -119,11 +129,15 @@ void music_tick() {
         case MUSIC_START:
             next_note = 0;
             music_progress = 0;
-            while (current_music[next_note][NOTE] == BPM_CHANGE) {
-                set_bpm(current_music[next_note][DTIME]);
+            w25qxx_read(current_music + next_note * 2, music_buf, 2);
+            
+            while (music_buf[NOTE] == BPM_CHANGE) {
+                set_bpm(music_buf[DTIME]);
                 next_note++;
+                w25qxx_read(current_music + next_note * 2, music_buf, 2);
             }
-            next_note_timestamp = current_music[next_note][DTIME];
+            
+            next_note_timestamp = music_buf[DTIME];
             current_sound = NULL_SOUND;
             music_status = MUSIC_PLAYING;
             break;
@@ -132,10 +146,14 @@ void music_tick() {
             set_bpm(music_entry[selected_id].music_bpm_id);
             next_note = music_entry[selected_id].music_preview_startnote;
             music_progress = 0;
-            while (current_music[next_note][NOTE] == BPM_CHANGE) {
-                set_bpm(current_music[next_note][DTIME]);
+            w25qxx_read(current_music + next_note * 2, music_buf, 2);
+            
+            while (music_buf[NOTE] == BPM_CHANGE) {
+                set_bpm(music_buf[DTIME]);
                 next_note++;
+                w25qxx_read(current_music + next_note * 2, music_buf, 2);
             }
+            
             next_note_timestamp = 16;
             music_status = MUSIC_PLAYING;
             break;
